@@ -1,8 +1,9 @@
 local ADDON_NAME = ...
 local LOCALES = {
     en = {
-        addonName = "ElvUI Add Little More",
-        tabDifficulty = "Difficulty",
+        addonName = "Add Little More",
+        instanceIndicator = "Instance Indicator",
+        tabDifficulty = "Instance",
         tabDelete = "Delete",
         tabMapPin = "Map Pin",
         tabLanguage = "Language",
@@ -16,15 +17,16 @@ local LOCALES = {
         diffEpicEvent = "Epic / Event",
 
         languageLabel = "Addon language",
-        moveMode = "Unlock moving the indicator on the minimap",
         hideBlizzardDiff = "Hide and replace the default Blizzard difficulty indicator on the minimap",
+        trackInstanceEntries = "Track instance entry limit",
+        trackInstanceEntriesDesc = "Locally track dungeon and raid entries and show the count and unlock time",
         fontSize = "Tag font size",
-        resetDifficulty = "Reset to defaults (Difficulty)",
+        resetDifficulty = "Reset to default",
         tagsHeader = "Difficulty tags and colors",
 
-        quickDelete = "Enable or disable the item deletion confirmation button instead of typing text",
+        quickDelete = "Enable/disable the item deletion confirmation button instead of typing text",
 
-        showPinDistance = "Show distance to Map Pin target under the pin icon",
+        showPinDistance = "Enable/Disable distance to Map Pin target under the pin icon",
         showPinUnit = "Show unit suffix (m / in) next to distance",
         pinUnitLabel = "Distance unit",
         pinUnitMeters = "Meters (m)",
@@ -32,7 +34,7 @@ local LOCALES = {
         pinFontName = "Map Pin distance font",
         pinFontSize = "Map Pin distance font size",
         pinColor = "Map Pin distance color",
-        resetMapPin = "Reset to defaults (Map Pin)",
+        resetMapPin = "Reset to default",
         pinUnitMetersShort = "m",
         pinUnitInchesShort = "in",
 
@@ -42,16 +44,21 @@ local LOCALES = {
         tooltipDifficulty = "Difficulty:",
         tooltipGroupSize = "Players in group:",
         tooltipSolo = "Solo",
-        tooltipMoveActive = "Move mode active (Left-Click: drag)",
+        tooltipInstanceLimit = "Instances in the last hour:",
+        tooltipInstanceUnlock = "Next slot:",
+        tooltipInstanceReady = "Available",
+        chatInstanceLimitTimer = "Instance limit is |cffff0000Reached|r: %d/%d entries in the last hour. Next slot in %s (This is a local count - if the displayed number does not match the server lockout, the server-side count may already have reached this limit)",
+        chatInstanceLimitReady = "Instance limit is |cffff0000Reached|r: %d/%d entries in the last hour. Next slot is %s (This is a local count - if the displayed number does not match the server lockout, the server-side count may already have reached this limit)",
         pinTooltipTitle = "Map Pin Distance",
         deleteTooltipTitle = "Quick delete confirmation",
-        deleteTooltipDesc = "Click to confirm %s and unlock the Yes button.",
-        resetDone = "Default settings restored.",
-        reloadRequired = "Type /reload to restore the default icon.",
+        deleteTooltipDesc = "Click to confirm %s and unlock the button",
+        resetDone = "Default settings restored",
+        reloadRequired = "Type /reload to restore the default icon",
     },
     pl = {
-        addonName = "ElvUI Add Little More",
-        tabDifficulty = "Difficulty",
+        addonName = "Add Little More",
+        instanceIndicator = "Wskaźnik instancji",
+        tabDifficulty = "Instancje",
         tabDelete = "Usuwanie",
         tabMapPin = "Map Pin",
         tabLanguage = "Język",
@@ -65,15 +72,16 @@ local LOCALES = {
         diffEpicEvent = "Epic / Event",
 
         languageLabel = "Język addonu",
-        moveMode = "Odblokuj przesuwanie wskaźnika na minimapie",
         hideBlizzardDiff = "Ukryj i podmień standardowy wskaźnik trudności Blizzarda na minimapie",
+        trackInstanceEntries = "Śledź limit wejść do instancji",
+        trackInstanceEntriesDesc = "Lokalnie zliczaj wejścia do dungeonów i raidów oraz pokazuj licznik i czas odblokowania",
         fontSize = "Rozmiar czcionki tagu",
-        resetDifficulty = "Przywróć domyślne (Difficulty)",
+        resetDifficulty = "Przywróć domyślne",
         tagsHeader = "Tagi i kolory poziomów trudności",
 
-        quickDelete = "Włącz lub wyłącz przycisk potwierdzenie usuwania itemów zamiast wpisywania tekstu",
+        quickDelete = "Włącz/wyłącz przycisk potwierdzenia usuwania itemów zamiast wpisywania tekstu",
 
-        showPinDistance = "Pokazuj odległość do celu przez Map Pin pod ikonką pina",
+        showPinDistance = "Włącz/wyłącz wyświetlanie odległości do celu Map Pin pod ikoną pina",
         showPinUnit = "Pokazuj dopisek jednostki (m / in) przy odległości",
         pinUnitLabel = "Jednostka odległości",
         pinUnitMeters = "Metry (m)",
@@ -81,7 +89,7 @@ local LOCALES = {
         pinFontName = "Czcionka odległości Map Pin",
         pinFontSize = "Rozmiar czcionki odległości Map Pin",
         pinColor = "Kolor odległości Map Pin",
-        resetMapPin = "Przywróć domyślne (Map Pin)",
+        resetMapPin = "Przywróć domyślne",
         pinUnitMetersShort = "m",
         pinUnitInchesShort = "in",
 
@@ -91,25 +99,29 @@ local LOCALES = {
         tooltipDifficulty = "Trudność:",
         tooltipGroupSize = "Gracze w grupie:",
         tooltipSolo = "Solo",
-        tooltipMoveActive = "Tryb przesuwania aktywny (LPM: przeciągnij)",
+        tooltipInstanceLimit = "Instancje w ostatniej godzinie:",
+        tooltipInstanceUnlock = "Następne wejście:",
+        tooltipInstanceReady = "Dostępne",
+        chatInstanceLimitTimer = "Limit wejść do instancji został |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście za %s (To licznik lokalny - jeśli wyświetlana liczba nie zgadza się z blokadą serwera, rzeczywisty licznik serwera może już osiągać ten limit)",
+        chatInstanceLimitReady = "Limit wejść do instancji został |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście jest %s (To licznik lokalny - jeśli wyświetlana liczba nie zgadza się z blokadą serwera, rzeczywisty licznik serwera może już osiągać ten limit)",
         pinTooltipTitle = "Odległość Map Pin",
         deleteTooltipTitle = "Szybkie potwierdzenie usunięcia",
-        deleteTooltipDesc = "Kliknij, aby zatwierdzić %s i odblokować przycisk Yes.",
+        deleteTooltipDesc = "Kliknij, aby zatwierdzić %s i odblokować przycisk",
         resetDone = "Przywrócono domyślne ustawienia.",
-        reloadRequired = "Wpisz /reload, aby przywrócić domyślną ikonę.",
+        reloadRequired = "Wpisz /reload, aby przywrócić domyślną ikonę",
     },
 }
 local DEFAULT_DIFFS = {
-    [1]  = { labelKey = "diffNormal",      tag = "N",   color = "ffffff" },
-    [2]  = { labelKey = "diffHeroic",      tag = "H",   color = "00b4ff" },
-    [23] = { labelKey = "diffMythic",      tag = "M",   color = "a335ee" },
-    [8]  = { labelKey = "diffMythicPlus",  tag = "M+",  color = "ff3860" },
-    [24] = { labelKey = "diffTimewalking", tag = "TW",  color = "ffd100" },
-    [17] = { labelKey = "diffLFR",         tag = "LFR", color = "1eff00" },
-    [14] = { labelKey = "diffNormal",      tag = "N",   color = "ffffff" },
-    [15] = { labelKey = "diffHeroic",      tag = "H",   color = "00b4ff" },
-    [16] = { labelKey = "diffMythic",      tag = "M",   color = "a335ee" },
-    [40] = { labelKey = "diffEpicEvent",   tag = "EP",  color = "ff8000" },
+    [1]  = { labelKey = "diffNormal",      tag = "N",   color = "0fff00" },
+    [2]  = { labelKey = "diffHeroic",      tag = "H",   color = "206fff" },
+    [23] = { labelKey = "diffMythic",      tag = "M",   color = "af39ff" },
+    [8]  = { labelKey = "diffMythicPlus",  tag = "M+",  color = "af39ff" },
+    [24] = { labelKey = "diffTimewalking", tag = "TW",  color = "00c7ff" },
+    [17] = { labelKey = "diffLFR",         tag = "LFR", color = "ff8a17" },
+    [14] = { labelKey = "diffNormal",      tag = "N",   color = "0fff00" },
+    [15] = { labelKey = "diffHeroic",      tag = "H",   color = "206fff" },
+    [16] = { labelKey = "diffMythic",      tag = "M",   color = "af39ff" },
+    [40] = { labelKey = "diffEpicEvent",   tag = "EP",  color = "feff00" },
 }
 
 local ID_ALIASES = {
@@ -145,7 +157,6 @@ local DEFAULTS = {
     outline = "OUTLINE",
     hideBlizzardDiff = true,
     quickDelete = true,
-    moveMode = false,
     customDiffs = {},
     showPinDistance = true,
     showPinUnit = true,
@@ -154,42 +165,44 @@ local DEFAULTS = {
     pinFontSize = 12,
     pinColor = "ffd100",
     pinOffsetY = 6,
+    instanceEntries = {},
+    trackInstanceEntries = true,
 }
 
-MDT_DB = MDT_DB or {}
+ELVUI_ALM = type(ELVUI_ALM) == "table" and ELVUI_ALM or {}
 
 local function EnsureDB()
-    if type(MDT_DB) ~= "table" then
-        MDT_DB = {}
+    if type(ELVUI_ALM) ~= "table" then
+        ELVUI_ALM = {}
     end
-    MDT_DB.showInOpenWorld = nil
-    MDT_DB.pinMoveMode = nil
-    MDT_DB.pinPoint = nil
-    MDT_DB.pinRelPoint = nil
-    MDT_DB.pinX = nil
-    MDT_DB.pinY = nil
+    ELVUI_ALM.showInOpenWorld = nil
+    ELVUI_ALM.pinMoveMode = nil
+    ELVUI_ALM.pinPoint = nil
+    ELVUI_ALM.pinRelPoint = nil
+    ELVUI_ALM.pinX = nil
+    ELVUI_ALM.pinY = nil
     for k, v in pairs(DEFAULTS) do
-        if MDT_DB[k] == nil then
+        if ELVUI_ALM[k] == nil then
             if type(v) == "table" then
-                MDT_DB[k] = {}
+                ELVUI_ALM[k] = {}
             else
-                MDT_DB[k] = v
+                ELVUI_ALM[k] = v
             end
-        elseif type(v) == "table" and type(MDT_DB[k]) ~= "table" then
-            MDT_DB[k] = {}
+        elseif type(v) == "table" and type(ELVUI_ALM[k]) ~= "table" then
+            ELVUI_ALM[k] = {}
         end
     end
-    if MDT_DB.language ~= "en" and MDT_DB.language ~= "pl" then
-        MDT_DB.language = "en"
+    if ELVUI_ALM.language ~= "en" and ELVUI_ALM.language ~= "pl" then
+        ELVUI_ALM.language = "en"
     end
-    if MDT_DB.pinUnit ~= "meters" and MDT_DB.pinUnit ~= "inches" then
-        MDT_DB.pinUnit = "meters"
+    if ELVUI_ALM.pinUnit ~= "meters" and ELVUI_ALM.pinUnit ~= "inches" then
+        ELVUI_ALM.pinUnit = "meters"
     end
 end
 
 local function L(key)
     EnsureDB()
-    local langTable = LOCALES[MDT_DB.language] or LOCALES.en
+    local langTable = LOCALES[ELVUI_ALM.language] or LOCALES.en
     return langTable[key] or LOCALES.en[key] or key
 end
 
@@ -321,7 +334,7 @@ local function ApplyWoWFont(fontString, size, flags)
 end
 
 local function ApplyPinFont(fontString, size, flags)
-    local chosenPath = ResolvePinFontPath(MDT_DB and MDT_DB.pinFontKey)
+    local chosenPath = ResolvePinFontPath(ELVUI_ALM and ELVUI_ALM.pinFontKey)
     ApplyFontPath(fontString, chosenPath, size, flags)
 end
 
@@ -386,7 +399,7 @@ local function GetDiffConfig(id)
     local canonicalID = ID_ALIASES[id] or id
     local def = DEFAULT_DIFFS[canonicalID]
     if not def then return nil end
-    local custom = MDT_DB.customDiffs and MDT_DB.customDiffs[canonicalID]
+    local custom = ELVUI_ALM.customDiffs and ELVUI_ALM.customDiffs[canonicalID]
     return {
         label = GetDiffLabel(canonicalID),
         tag = (custom and custom.tag ~= nil and custom.tag ~= "") and custom.tag or def.tag,
@@ -394,7 +407,7 @@ local function GetDiffConfig(id)
     }
 end
 local function SuppressDefaultDifficulty()
-    if not MDT_DB.hideBlizzardDiff then return end
+    if not ELVUI_ALM.hideBlizzardDiff then return end
 
     if _G.MinimapCluster and _G.MinimapCluster.InstanceDifficulty then
         local idf = _G.MinimapCluster.InstanceDifficulty
@@ -402,7 +415,7 @@ local function SuppressDefaultDifficulty()
         idf:Hide()
         if not idf._mdtHooked then
             hooksecurefunc(idf, "Show", function(self)
-                if MDT_DB.hideBlizzardDiff then
+                if ELVUI_ALM.hideBlizzardDiff then
                     self:SetAlpha(0)
                     self:Hide()
                 end
@@ -422,7 +435,7 @@ local function SuppressDefaultDifficulty()
             f:Hide()
             if not f._mdtHooked then
                 hooksecurefunc(f, "Show", function(self)
-                    if MDT_DB.hideBlizzardDiff then
+                    if ELVUI_ALM.hideBlizzardDiff then
                         self:SetAlpha(0)
                         self:Hide()
                     end
@@ -437,7 +450,7 @@ local function SuppressDefaultDifficulty()
         local MM = E and E:GetModule("Minimap", true)
         if MM and MM.UpdateSettings and not MM._mdtHooked then
             hooksecurefunc(MM, "UpdateSettings", function()
-                if MDT_DB.hideBlizzardDiff and _G.MinimapCluster and _G.MinimapCluster.InstanceDifficulty then
+                if ELVUI_ALM.hideBlizzardDiff and _G.MinimapCluster and _G.MinimapCluster.InstanceDifficulty then
                     _G.MinimapCluster.InstanceDifficulty:Hide()
                 end
             end)
@@ -458,31 +471,12 @@ end
 local badge = CreateFrame("Frame", "MDT_BadgeFrame", UIParent)
 badge:SetSize(110, 22)
 badge:SetFrameStrata("MEDIUM")
-badge:SetMovable(true)
 badge:EnableMouse(true)
-badge:RegisterForDrag("LeftButton")
-
-local moveBg = badge:CreateTexture(nil, "BACKGROUND")
-moveBg:SetAllPoints()
-moveBg:SetColorTexture(0.0, 0.7, 1.0, 0.22)
-moveBg:Hide()
 
 local text = badge:CreateFontString(nil, "OVERLAY")
 text:SetPoint("CENTER", badge, "CENTER", 0, 0)
 text:SetJustifyH("CENTER")
 ApplyWoWFont(text, 12, "OUTLINE")
-
-local function ApplyMoveState()
-    EnsureDB()
-    local movable = not not MDT_DB.moveMode
-    badge:SetMovable(movable)
-    if movable then
-        moveBg:Show()
-    else
-        badge:StopMovingOrSizing()
-        moveBg:Hide()
-    end
-end
 
 local function ApplyStyle()
     local targetMap, isElvUI = GetTargetMinimap()
@@ -492,15 +486,16 @@ local function ApplyStyle()
     badge:SetFrameStrata("HIGH")
     badge:SetFrameLevel((targetMap:GetFrameLevel() or 5) + 15)
 
-    badge:ClearAllPoints()
-    local yOffset = MDT_DB.y or -6
-    if isElvUI and MDT_DB.point == "TOP" and MDT_DB.y == -6 then
-        yOffset = -8
+    if not badge._almMoverCreated then
+        badge:ClearAllPoints()
+        local yOffset = ELVUI_ALM.y or -6
+        if isElvUI and ELVUI_ALM.point == "TOP" and ELVUI_ALM.y == -6 then
+            yOffset = -8
+        end
+        badge:SetPoint(ELVUI_ALM.point or "TOP", targetMap, ELVUI_ALM.relPoint or "TOP", ELVUI_ALM.x or 0, yOffset)
     end
-    badge:SetPoint(MDT_DB.point or "TOP", targetMap, MDT_DB.relPoint or "TOP", MDT_DB.x or 0, yOffset)
 
-    ApplyWoWFont(text, MDT_DB.fontSize or 12, MDT_DB.outline or "OUTLINE")
-    ApplyMoveState()
+    ApplyWoWFont(text, ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
 end
 
 local function GetCurrentDifficultyInfo()
@@ -508,7 +503,7 @@ local function GetCurrentDifficultyInfo()
     local name, _, difficultyID, difficultyName, maxPlayers, _, _, _, instanceGroupSize = GetInstanceInfo()
 
     local lorewalking = IsLorewalkingActive(difficultyName)
-    if not inInstance and not lorewalking and not MDT_DB.moveMode then
+    if not inInstance and not lorewalking then
         return nil
     end
 
@@ -545,10 +540,6 @@ local function GetCurrentDifficultyInfo()
         return ("|cffffd100%s%s|r"):format(shortFallback, sizeSuffix), name, difficultyName, colorHex, actualCount
     end
 
-    if MDT_DB.moveMode then
-        return "|cff00b4ffTAG|r", name or L("previewInstance"), L("previewDiff"), "00b4ff", actualCount
-    end
-
     return nil
 end
 
@@ -566,38 +557,14 @@ local function UpdateTag()
     }
 
     if formattedTag then
-        SafeSetText(text, formattedTag, MDT_DB.fontSize or 12, MDT_DB.outline or "OUTLINE")
+        SafeSetText(text, formattedTag, ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
         badge:Show()
     else
-        SafeSetText(text, "", MDT_DB.fontSize or 12, MDT_DB.outline or "OUTLINE")
+        SafeSetText(text, "", ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
         badge:Hide()
     end
 end
 
-badge:SetScript("OnDragStart", function(self)
-    if not MDT_DB.moveMode then return end
-    self:StartMoving()
-end)
-
-badge:SetScript("OnDragStop", function(self)
-    self:StopMovingOrSizing()
-    if not MDT_DB.moveMode then
-        ApplyStyle()
-        return
-    end
-    local targetMap = GetTargetMinimap()
-    if targetMap then
-        local mapCX, mapCY = targetMap:GetCenter()
-        local selfCX, selfCY = self:GetCenter()
-        if mapCX and selfCX then
-            MDT_DB.point = "CENTER"
-            MDT_DB.relPoint = "CENTER"
-            MDT_DB.x = math.floor((selfCX - mapCX) + 0.5)
-            MDT_DB.y = math.floor((selfCY - mapCY) + 0.5)
-        end
-    end
-    ApplyStyle()
-end)
 local function SkinTooltipElvUI(tt)
     if not tt or not _G.ElvUI then return end
     local E = unpack(_G.ElvUI)
@@ -628,6 +595,86 @@ local function OpenElvUIOptions()
     end
 end
 
+local INSTANCE_ENTRY_LIMIT = 10
+local INSTANCE_ENTRY_WINDOW = 3600
+
+local function GetInstanceEntryTimestamp()
+    if GetServerTime then
+        return GetServerTime()
+    end
+    return time()
+end
+
+local function PruneInstanceEntries(now)
+    EnsureDB()
+    local entries = ELVUI_ALM.instanceEntries
+    local kept = {}
+    for _, entry in ipairs(entries) do
+        local enteredAt = type(entry) == "table" and (entry.enteredAt or entry.time) or nil
+        if type(enteredAt) == "number"
+            and now - enteredAt < INSTANCE_ENTRY_WINDOW
+            and now >= enteredAt then
+            kept[#kept + 1] = { enteredAt = enteredAt }
+        end
+    end
+    table.sort(kept, function(a, b)
+        return a.enteredAt < b.enteredAt
+    end)
+    ELVUI_ALM.instanceEntries = kept
+    return kept
+end
+
+local function TrackInstanceEntry()
+    EnsureDB()
+    if not ELVUI_ALM.trackInstanceEntries then return end
+    local inInstance, instanceType = IsInInstance()
+    if not inInstance or (instanceType ~= "party" and instanceType ~= "raid") then
+        return
+    end
+
+    local now = GetInstanceEntryTimestamp()
+    local entries = PruneInstanceEntries(now)
+    entries[#entries + 1] = { enteredAt = now }
+    table.sort(entries, function(a, b)
+        return a.enteredAt < b.enteredAt
+    end)
+end
+
+local function GetInstanceEntryInfo()
+    local now = GetInstanceEntryTimestamp()
+    local entries = PruneInstanceEntries(now)
+    local remaining = nil
+    if #entries > 0 then
+        remaining = math.max(0, INSTANCE_ENTRY_WINDOW - (now - entries[1].enteredAt))
+    end
+    return #entries, remaining
+end
+
+local function FormatInstanceEntryTime(seconds)
+    local minutes = math.ceil(math.max(0, seconds or 0) / 60)
+    local hours = math.floor(minutes / 60)
+    local remainingMinutes = minutes % 60
+    if hours > 0 then
+        return string.format("%dh %02dm", hours, remainingMinutes)
+    end
+    return string.format("%d min", minutes)
+end
+
+local function GetInstanceEntryTimeColor(remaining)
+    local roundedRemaining = math.ceil(math.max(0, remaining or 0) / 60) * 60
+    local progress = math.max(0, math.min(1, roundedRemaining / INSTANCE_ENTRY_WINDOW))
+    local r, g
+    if progress <= 0.5 then
+        r = progress * 2
+        g = 1
+    else
+        r = 1
+        g = (1 - progress) * 2
+    end
+    return string.format("%02x%02x00",
+        math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5))
+end
+
 local function FormatGroupSizeText(groupSize)
     if not groupSize or groupSize <= 1 then
         return L("tooltipSolo")
@@ -646,9 +693,28 @@ badge:SetScript("OnEnter", function(self)
         GameTooltip:AddDoubleLine(L("tooltipDifficulty"), ("|cff%s%s|r"):format(hex, lastInfo.diffName), 0.8, 0.8, 0.8, 1, 1, 1)
     end
     GameTooltip:AddDoubleLine(L("tooltipGroupSize"), FormatGroupSizeText(lastInfo.groupSize), 0.8, 0.8, 0.8, 1, 1, 1)
-    if MDT_DB.moveMode then
+    if ELVUI_ALM.trackInstanceEntries ~= false then
+        local instanceCount, nextUnlock = GetInstanceEntryInfo()
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(L("tooltipMoveActive"), 0.0, 0.7, 1.0)
+        GameTooltip:AddDoubleLine(
+            L("tooltipInstanceLimit"),
+            string.format("%d/%d", instanceCount, INSTANCE_ENTRY_LIMIT),
+            0.8, 0.8, 0.8, 1, 1, 1
+        )
+        if nextUnlock then
+            local color = GetInstanceEntryTimeColor(nextUnlock)
+            GameTooltip:AddDoubleLine(
+                L("tooltipInstanceUnlock"),
+                ("|cff%s%s|r"):format(color, FormatInstanceEntryTime(nextUnlock)),
+                0.8, 0.8, 0.8, 1, 1, 1
+            )
+        else
+            GameTooltip:AddDoubleLine(
+                L("tooltipInstanceUnlock"),
+                ("|cff00ff00%s|r"):format(L("tooltipInstanceReady")),
+                0.8, 0.8, 0.8, 1, 1, 1
+            )
+        end
     end
     GameTooltip:Show()
 end)
@@ -669,10 +735,59 @@ badge:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
 badge:RegisterEvent("CHALLENGE_MODE_START")
 badge:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 badge:RegisterEvent("GROUP_ROSTER_UPDATE")
+badge:RegisterEvent("CHAT_MSG_SYSTEM")
 
-badge:SetScript("OnEvent", function(_, event)
+local function IsInstanceLimitMessage(message)
+    if type(message) ~= "string" then return false end
+    local expected = _G.ERR_TOO_MANY_INSTANCES
+    if type(expected) == "string" and expected ~= "" and message == expected then
+        return true
+    end
+    local lowered = string.lower(message)
+    return string.find(lowered, "too many instances", 1, true) ~= nil
+        or string.find(lowered, "entered too many", 1, true) ~= nil
+        or string.find(lowered, "zbyt wielu instancji", 1, true) ~= nil
+        or string.find(lowered, "zbyt wiele instancji", 1, true) ~= nil
+end
+
+local function NotifyInstanceLimit()
+    EnsureDB()
+    if ELVUI_ALM.trackInstanceEntries == false then return end
+    local count, nextUnlock = GetInstanceEntryInfo()
+    local remainingText
+    local messageTemplate
+    if nextUnlock then
+        local color = GetInstanceEntryTimeColor(nextUnlock)
+        remainingText = ("|cff%s%s|r"):format(color, FormatInstanceEntryTime(nextUnlock))
+        messageTemplate = L("chatInstanceLimitTimer")
+    else
+        remainingText = "|cff00ff00" .. L("tooltipInstanceReady") .. "|r"
+        messageTemplate = L("chatInstanceLimitReady")
+    end
+    local message = messageTemplate:format(count, INSTANCE_ENTRY_LIMIT, remainingText)
+    if DEFAULT_CHAT_FRAME then
+        DEFAULT_CHAT_FRAME:AddMessage("|cff00b3ff[Add Little More]|r " .. message)
+    end
+end
+
+badge:SetScript("OnEvent", function(_, event, message)
+    if event == "CHAT_MSG_SYSTEM" then
+        if IsInstanceLimitMessage(message) then
+            NotifyInstanceLimit()
+        end
+        return
+    end
     if event == "PLAYER_ENTERING_WORLD" then
-        C_Timer.After(0.5, UpdateTag)
+        if ELVUI_ALM.trackInstanceEntries == false then
+            UpdateTag()
+            return
+        end
+        C_Timer.After(0.5, function()
+            if ELVUI_ALM.trackInstanceEntries == false then return end
+            TrackInstanceEntry()
+            UpdateTag()
+        end)
+        return
     end
     UpdateTag()
 end)
@@ -737,13 +852,13 @@ local function FormatPinDistance(yards)
         return nil
     end
 
-    local colorHex = tostring((MDT_DB and MDT_DB.pinColor) or "ffd100")
+    local colorHex = tostring((ELVUI_ALM and ELVUI_ALM.pinColor) or "ffd100")
     if not colorHex:match("^%x%x%x%x%x%x$") then
         colorHex = "ffd100"
     end
-    local showUnit = (MDT_DB == nil or MDT_DB.showPinUnit ~= false)
+    local showUnit = (ELVUI_ALM == nil or ELVUI_ALM.showPinUnit ~= false)
 
-    if (MDT_DB and MDT_DB.pinUnit) == "inches" then
+    if (ELVUI_ALM and ELVUI_ALM.pinUnit) == "inches" then
         local value = math.floor((yards * YARDS_TO_INCHES) + 0.5)
         local suffix = showUnit and L("pinUnitInchesShort") or ""
         return ("|cff%s%d%s|r"):format(colorHex, value, suffix)
@@ -756,7 +871,7 @@ end
 
 local function ApplyNativePinStyle(fontString)
     if not fontString then return end
-    ApplyPinFont(fontString, MDT_DB.pinFontSize or 12, MDT_DB.outline or "OUTLINE")
+    ApplyPinFont(fontString, ELVUI_ALM.pinFontSize or 12, ELVUI_ALM.outline or "OUTLINE")
 end
 
 local function IsNativePinVisible(frame)
@@ -775,14 +890,14 @@ local function IsNativePinVisible(frame)
     return true
 end
 UpdatePinDistance = function()
-    if not MDT_DB then return false end
+    if not ELVUI_ALM then return false end
 
     local frame = _G.SuperTrackedFrame
     local distanceText = GetNativePinText()
     if not frame or not distanceText then return false end
     pinText = distanceText
 
-    if not MDT_DB.showPinDistance then
+    if not ELVUI_ALM.showPinDistance then
         if distanceText.Hide then
             pcall(distanceText.Hide, distanceText)
         end
@@ -807,7 +922,7 @@ UpdatePinDistance = function()
     local currentText = distanceText.GetText and distanceText:GetText() or ""
     if formatted ~= lastDisplayedString or currentText ~= formatted then
         lastDisplayedString = formatted
-        SafeSetPinText(distanceText, formatted, MDT_DB.pinFontSize or 12, MDT_DB.outline or "OUTLINE")
+        SafeSetPinText(distanceText, formatted, ELVUI_ALM.pinFontSize or 12, ELVUI_ALM.outline or "OUTLINE")
     end
 
     if IsNativePinVisible(frame) and distanceText.Show then
@@ -995,7 +1110,7 @@ local function SetupWindToolsDelete(popup)
 
     local editBox = popup.editBox or (popup.GetName and _G[popup:GetName() .. "EditBox"])
 
-    if not MDT_DB.quickDelete or not PopupRequiresTypedWord(popup) then
+    if not ELVUI_ALM.quickDelete or not PopupRequiresTypedWord(popup) then
         if popup._mdtDeleteBtn then
             popup._mdtDeleteBtn:Hide()
         end
@@ -1074,35 +1189,23 @@ end
 
 local function SetCustomColor(diffID, r, g, b)
     EnsureDB()
-    MDT_DB.customDiffs[diffID] = MDT_DB.customDiffs[diffID] or {}
-    MDT_DB.customDiffs[diffID].color = RGBToHex(r, g, b)
+    ELVUI_ALM.customDiffs[diffID] = ELVUI_ALM.customDiffs[diffID] or {}
+    ELVUI_ALM.customDiffs[diffID].color = RGBToHex(r, g, b)
     UpdateTag()
 end
 local elvuiPluginRegistered = false
 
 local function BuildOptionsTable()
     local diffArgs = {
-        moveMode = {
+        hideBlizzardDiff = {
             order = 1,
             type = "toggle",
             width = "full",
-            name = L("moveMode"),
-            get = function() EnsureDB(); return MDT_DB.moveMode end,
-            set = function(_, val)
-                EnsureDB()
-                MDT_DB.moveMode = not not val
-                UpdateTag()
-            end,
-        },
-        hideBlizzardDiff = {
-            order = 2,
-            type = "toggle",
-            width = "full",
             name = L("hideBlizzardDiff"),
-            get = function() EnsureDB(); return MDT_DB.hideBlizzardDiff end,
+            get = function() EnsureDB(); return ELVUI_ALM.hideBlizzardDiff end,
             set = function(_, val)
                 EnsureDB()
-                MDT_DB.hideBlizzardDiff = val
+                ELVUI_ALM.hideBlizzardDiff = val
                 if val then
                     SuppressDefaultDifficulty()
                 else
@@ -1110,39 +1213,55 @@ local function BuildOptionsTable()
                 end
             end,
         },
-        fontSize = {
+        trackInstanceEntries = {
             order = 3,
+            type = "toggle",
+            width = "full",
+            name = L("trackInstanceEntries"),
+            desc = L("trackInstanceEntriesDesc"),
+            get = function() EnsureDB(); return ELVUI_ALM.trackInstanceEntries ~= false end,
+            set = function(_, val)
+                EnsureDB()
+                ELVUI_ALM.trackInstanceEntries = not not val
+                if not val then
+                    ELVUI_ALM.instanceEntries = {}
+                end
+            end,
+        },
+        fontSize = {
+            order = 4,
             type = "range",
             name = L("fontSize"),
             min = 8,
             max = 28,
             step = 1,
-            get = function() EnsureDB(); return MDT_DB.fontSize or 12 end,
+            get = function() EnsureDB(); return ELVUI_ALM.fontSize or 12 end,
             set = function(_, val)
                 EnsureDB()
-                MDT_DB.fontSize = val
+                ELVUI_ALM.fontSize = val
                 ApplyStyle()
             end,
         },
         resetDifficulty = {
-            order = 4,
+            order = 5,
             type = "execute",
             name = L("resetDifficulty"),
             func = function()
                 EnsureDB()
-                MDT_DB.point = DEFAULTS.point
-                MDT_DB.relPoint = DEFAULTS.relPoint
-                MDT_DB.x = DEFAULTS.x
-                MDT_DB.y = DEFAULTS.y
-                MDT_DB.fontSize = DEFAULTS.fontSize
-                MDT_DB.hideBlizzardDiff = DEFAULTS.hideBlizzardDiff
-                MDT_DB.moveMode = DEFAULTS.moveMode
-                MDT_DB.customDiffs = {}
+                ELVUI_ALM.point = DEFAULTS.point
+                ELVUI_ALM.relPoint = DEFAULTS.relPoint
+                ELVUI_ALM.x = DEFAULTS.x
+                ELVUI_ALM.y = DEFAULTS.y
+                ELVUI_ALM.fontSize = DEFAULTS.fontSize
+                ELVUI_ALM.hideBlizzardDiff = DEFAULTS.hideBlizzardDiff
+                ELVUI_ALM.customDiffs = {}
+                ELVUI_ALM.trackInstanceEntries = DEFAULTS.trackInstanceEntries
+                ELVUI_ALM.instanceEntries = {}
                 UpdateTag()
             end,
         },
         tagsHeader = {
-            order = 5,
+            order = 6,
             type = "header",
             name = L("tagsHeader"),
         },
@@ -1160,8 +1279,8 @@ local function BuildOptionsTable()
             end,
             set = function(_, val)
                 EnsureDB()
-                MDT_DB.customDiffs[diffID] = MDT_DB.customDiffs[diffID] or {}
-                MDT_DB.customDiffs[diffID].tag = strtrim(val or "")
+                ELVUI_ALM.customDiffs[diffID] = ELVUI_ALM.customDiffs[diffID] or {}
+                ELVUI_ALM.customDiffs[diffID].tag = strtrim(val or "")
                 UpdateTag()
             end,
         }
@@ -1182,7 +1301,7 @@ local function BuildOptionsTable()
     return {
         order = 999,
         type = "group",
-        name = "|cff00b4ff" .. L("addonName") .. "|r",
+        name = "|cff00b3ffAdd Little More|r",
         childGroups = "tab",
         args = {
             difficulty = {
@@ -1201,10 +1320,10 @@ local function BuildOptionsTable()
                         type = "toggle",
                         width = "full",
                         name = L("quickDelete"),
-                        get = function() EnsureDB(); return MDT_DB.quickDelete end,
+                        get = function() EnsureDB(); return ELVUI_ALM.quickDelete end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.quickDelete = val
+                            ELVUI_ALM.quickDelete = val
                             RefreshAllPopups()
                         end,
                     },
@@ -1220,10 +1339,10 @@ local function BuildOptionsTable()
                         type = "toggle",
                         width = "full",
                         name = L("showPinDistance"),
-                        get = function() EnsureDB(); return MDT_DB.showPinDistance end,
+                        get = function() EnsureDB(); return ELVUI_ALM.showPinDistance end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.showPinDistance = not not val
+                            ELVUI_ALM.showPinDistance = not not val
                             RefreshPinDistance()
                         end,
                     },
@@ -1232,10 +1351,10 @@ local function BuildOptionsTable()
                         type = "toggle",
                         width = "full",
                         name = L("showPinUnit"),
-                        get = function() EnsureDB(); return MDT_DB.showPinUnit ~= false end,
+                        get = function() EnsureDB(); return ELVUI_ALM.showPinUnit ~= false end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.showPinUnit = not not val
+                            ELVUI_ALM.showPinUnit = not not val
                             lastDisplayedString = ""
                             RefreshPinDistance()
                         end,
@@ -1250,11 +1369,11 @@ local function BuildOptionsTable()
                         },
                         get = function()
                             EnsureDB()
-                            return MDT_DB.pinUnit or "meters"
+                            return ELVUI_ALM.pinUnit or "meters"
                         end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.pinUnit = (val == "inches") and "inches" or "meters"
+                            ELVUI_ALM.pinUnit = (val == "inches") and "inches" or "meters"
                             lastDisplayedString = ""
                             RefreshPinDistance()
                         end,
@@ -1266,13 +1385,13 @@ local function BuildOptionsTable()
                         values = GetPinFontValues,
                         get = function()
                             EnsureDB()
-                            return MDT_DB.pinFontKey or "__WOW_DEFAULT__"
+                            return ELVUI_ALM.pinFontKey or "__WOW_DEFAULT__"
                         end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.pinFontKey = val or "__WOW_DEFAULT__"
+                            ELVUI_ALM.pinFontKey = val or "__WOW_DEFAULT__"
                             lastDisplayedString = ""
-                            ApplyPinFont(pinText, MDT_DB.pinFontSize or 12, MDT_DB.outline or "OUTLINE")
+                            ApplyPinFont(pinText, ELVUI_ALM.pinFontSize or 12, ELVUI_ALM.outline or "OUTLINE")
                             RefreshPinDistance()
                         end,
                     },
@@ -1283,12 +1402,12 @@ local function BuildOptionsTable()
                         min = 8,
                         max = 28,
                         step = 1,
-                        get = function() EnsureDB(); return MDT_DB.pinFontSize or 12 end,
+                        get = function() EnsureDB(); return ELVUI_ALM.pinFontSize or 12 end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.pinFontSize = val
+                            ELVUI_ALM.pinFontSize = val
                             lastDisplayedString = ""
-                            ApplyPinFont(pinText, val, MDT_DB.outline or "OUTLINE")
+                            ApplyPinFont(pinText, val, ELVUI_ALM.outline or "OUTLINE")
                             RefreshPinDistance()
                         end,
                     },
@@ -1299,11 +1418,11 @@ local function BuildOptionsTable()
                         hasAlpha = false,
                         get = function()
                             EnsureDB()
-                            return HexToRGB(MDT_DB.pinColor)
+                            return HexToRGB(ELVUI_ALM.pinColor)
                         end,
                         set = function(_, r, g, b)
                             EnsureDB()
-                            MDT_DB.pinColor = RGBToHex(r, g, b)
+                            ELVUI_ALM.pinColor = RGBToHex(r, g, b)
                             lastDisplayedString = ""
                             RefreshPinDistance()
                         end,
@@ -1314,15 +1433,15 @@ local function BuildOptionsTable()
                         name = L("resetMapPin"),
                         func = function()
                             EnsureDB()
-                            MDT_DB.showPinDistance = DEFAULTS.showPinDistance
-                            MDT_DB.showPinUnit = DEFAULTS.showPinUnit
-                            MDT_DB.pinUnit = DEFAULTS.pinUnit
-                            MDT_DB.pinFontKey = DEFAULTS.pinFontKey
-                            MDT_DB.pinFontSize = DEFAULTS.pinFontSize
-                            MDT_DB.pinColor = DEFAULTS.pinColor
-                            MDT_DB.pinOffsetY = DEFAULTS.pinOffsetY
+                            ELVUI_ALM.showPinDistance = DEFAULTS.showPinDistance
+                            ELVUI_ALM.showPinUnit = DEFAULTS.showPinUnit
+                            ELVUI_ALM.pinUnit = DEFAULTS.pinUnit
+                            ELVUI_ALM.pinFontKey = DEFAULTS.pinFontKey
+                            ELVUI_ALM.pinFontSize = DEFAULTS.pinFontSize
+                            ELVUI_ALM.pinColor = DEFAULTS.pinColor
+                            ELVUI_ALM.pinOffsetY = DEFAULTS.pinOffsetY
                             lastDisplayedString = ""
-                            ApplyPinFont(pinText, MDT_DB.pinFontSize, MDT_DB.outline or "OUTLINE")
+                            ApplyPinFont(pinText, ELVUI_ALM.pinFontSize, ELVUI_ALM.outline or "OUTLINE")
                             RefreshPinDistance()
                         end,
                     },
@@ -1343,11 +1462,11 @@ local function BuildOptionsTable()
                         },
                         get = function()
                             EnsureDB()
-                            return MDT_DB.language or "en"
+                            return ELVUI_ALM.language or "en"
                         end,
                         set = function(_, val)
                             EnsureDB()
-                            MDT_DB.language = (val == "pl") and "pl" or "en"
+                            ELVUI_ALM.language = (val == "pl") and "pl" or "en"
                             lastDisplayedString = ""
                             UpdateTag()
                             RefreshPinDistance()
@@ -1374,10 +1493,36 @@ local function RegisterElvUIOptions()
     local E = unpack(_G.ElvUI)
     local EP = _G.LibStub and _G.LibStub("LibElvUIPlugin-1.0", true)
 
+    local function createMinimapMover()
+        if not E or not E.CreateMover or badge._almMoverCreated then return end
+        E:CreateMover(
+            badge,
+            "AddLittleMoreMinimapIndicatorMover",
+            L("instanceIndicator"),
+            nil,
+            nil,
+            nil,
+            "ALL",
+            function()
+                local point, _, relPoint, x, y = badge:GetPoint(1)
+                if point then
+                    ELVUI_ALM.point = point
+                    ELVUI_ALM.relPoint = relPoint or point
+                    ELVUI_ALM.x = math.floor((x or 0) + 0.5)
+                    ELVUI_ALM.y = math.floor((y or 0) + 0.5)
+                end
+            end,
+            nil
+        )
+        badge._almMoverCreated = true
+    end
+
     local function applyOptions()
         if E and E.Options and E.Options.args then
             E.Options.args.AddLittleMoreElvUI = BuildOptionsTable()
+
         end
+        createMinimapMover()
     end
 
     if EP and EP.RegisterPlugin then
@@ -1417,7 +1562,7 @@ SlashCmdList["MDTPININFO"] = function()
     local hasValid = (C_Navigation and C_Navigation.HasValidScreenPosition) and C_Navigation.HasValidScreenPosition() or nil
     local navDist = (C_Navigation and C_Navigation.GetDistance) and C_Navigation.GetDistance() or nil
     local hasWp = (C_Map and C_Map.HasUserWaypoint) and C_Map.HasUserWaypoint() or nil
-    print("|cff00ccff[MDT pininfo]|r hasValid=" .. tostring(hasValid) .. " dist=" .. tostring(navDist) .. " hasWp=" .. tostring(hasWp))
+    print("|cff00ccff[Add Little More pininfo]|r hasValid=" .. tostring(hasValid) .. " dist=" .. tostring(navDist) .. " hasWp=" .. tostring(hasWp))
     local function dumpFrame(label, f)
         if not f then
             print(label .. ": nil")
@@ -1463,8 +1608,8 @@ SlashCmdList["MDTPINSTATE"] = function()
     local clamped = frame and frame.isClamped or false
     local value = distanceText and distanceText.GetText and distanceText:GetText() or ""
     print(string.format(
-        "|cff00ccff[MDT state]|r enabled=%s frame=%s frameVisible=%s clamped=%s textObject=%s textShown=%s distance=%s text=%s",
-        tostring(MDT_DB and MDT_DB.showPinDistance),
+        "|cff00ccff[Add Little More state]|r enabled=%s frame=%s frameVisible=%s clamped=%s textObject=%s textShown=%s distance=%s text=%s",
+        tostring(ELVUI_ALM and ELVUI_ALM.showPinDistance),
         tostring(frame ~= nil),
         tostring(frameVisible),
         tostring(clamped),
