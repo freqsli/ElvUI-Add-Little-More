@@ -1,22 +1,32 @@
-<center> <img src="https://raw.githubusercontent.com/freqsli/ElvUI-Add-Little-More/refs/heads/main/logo.jpeg" alt="Logo"></center>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/freqsli/ElvUI-Add-Little-More/refs/heads/main/logo.jpeg" alt="ElvUI - Add Little More Logo" width="220">
+</p>
 
-<span style="color: rgb(53, 152, 219);"><strong>ElvUI - Add Little More</strong></span> is a lightweight companion plugin for <span style="color: rgb(230, 126, 35);"><strong>ElvUI</strong></span> that adds small quality-of-life
+<h1 align="center">ElvUI - Add Little More</h1>
 
-Originally made it for myself because I don't like digging through big addons for single features when I don't use any of the rest anyway - my guild uses it in-game, so I know it might be useful to someone else too.
+<p align="center">
+  <img src="https://img.shields.io/badge/Addon-ElvUI%20Plugin-f03c15?style=for-the-badge" alt="ElvUI Plugin">
+  <img src="https://img.shields.io/badge/Game-World%20of%20Warcraft-e67e22?style=for-the-badge" alt="World of Warcraft">
+  <img src="https://img.shields.io/badge/Status-Active%20QoL-2dc26b?style=for-the-badge" alt="Active QoL">
+</p>
 
-<span style="color: rgb(45, 194, 107);"><strong>Improvements</strong></span>:
+**ElvUI - Add Little More** is a lightweight companion plugin for **[ElvUI](https://tukui.org/elvui)** that adds small quality-of-life improvements.
 
-*   Instance difficulty tracking on minimap with edit colors and names + tooltip informations
+Originally made it for myself because I don't like digging through big addons for single features when I don't use any of the rest anyway — my guild uses it in-game, so I know it might be useful to someone else too.
 
-*   Map pin text distance with units and edit colors bellow the indicator
+> [!IMPORTANT]
+> I may add more useful things in the future, but the main idea behind this addon is to extract the most important features from large ElvUI plugin libraries without spending a long time searching or blindly disabling many other features.
 
-*   Item deletion confirmation - no typing text, just click the button
+## Improvements
 
-> \[<span style="color: rgb(186, 55, 42);"><strong>!</strong></span>\] I may add more useful things in the future, but the main idea behind this addon is extract the most important features from rich libraries ElvUIs plugins without spend a long time searching or blindly disabling many others.
+* **Instance difficulty tracking on minimap** — customizable colors and names plus tooltip information.
+* **Map pin text distance** — shows distance with units and customizable colors below the indicator.
+* **Item deletion confirmation** — no typing `DELETE`, just click the button.
 
-<span style="color: rgb(45, 194, 107);"><strong>Current Supported Languages</strong></span>:
+## Current Supported Languages
 
-*   English ![](https://i.imgur.com/mPrbJfA.png)
-*   Polish ![](https://i.imgur.com/IohHqcW.png)
+* **English** <img src="https://i.imgur.com/mPrbJfA.png" alt="EN" width="18">
+* **Polish** <img src="https://i.imgur.com/IohHqcW.png" alt="PL" width="18">
 
-\[<span style="color: rgb(186, 55, 42);"><strong>!</strong></span>\] You need [<span style="color: rgb(230, 126, 35);"><strong>ElvUI</strong></span>](https://tukui.org/elvui) undefinedfor use this Addon
+> [!WARNING]
+> You need **[ElvUI](https://tukui.org/elvui)** to use this addon.
