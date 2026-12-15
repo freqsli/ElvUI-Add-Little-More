@@ -13,6 +13,7 @@
 **ElvUI - Add Little More** is a lightweight extension for **[ElvUI](https://tukui.org/elvui)** which adds a few quality-of-life improvements
 
 Originally made it for myself because I don't like digging through big addons for single things when I don't use almost all of the rest features anyway — my guild uses it in-game, so I know it might be useful to someone else too.
+
 ## Improvements
 
 * **Instance difficulty tracking on minimap** — customizable colors and names plus tooltip information
