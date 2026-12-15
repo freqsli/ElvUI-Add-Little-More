@@ -10,12 +10,9 @@
   <img src="https://img.shields.io/badge/Status-Active%20QoL-2dc26b?style=for-the-badge" alt="Active QoL">
 </p>
 
-**ElvUI - Add Little More** is a lightweight companion plugin for **[ElvUI](https://tukui.org/elvui)** that adds small quality-of-life improvements.
+**ElvUI - Add Little More** is a lightweight extension for **[ElvUI](https://tukui.org/elvui)** which adds a few quality-of-life improvements
 
-Originally made it for myself because I don't like digging through big addons for single features when I don't use any of the rest anyway — my guild uses it in-game, so I know it might be useful to someone else too.
-
-> [!IMPORTANT]
-> I may add more useful things in the future, but the main idea behind this addon is to extract the most important features from large ElvUI plugin libraries without spending a long time searching or blindly disabling many other features.
+Originally made it for myself because I don't like digging through big addons for single things when I don't use any of the rest features anyway — my guild uses it in-game, so I know it might be useful to someone else too.
 
 ## Improvements
 
