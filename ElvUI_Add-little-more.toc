@@ -2,7 +2,7 @@
 ## Title: |cff1784d1ElvUI|r |cff00b3ffAdd Little More|r
 ## Notes: A small collection of simple features inspired by various ElvUI tweaks
 ## Author: Freqsli
-## Version: 1.1
+## Version: 1.3
 ## RequiredDeps: ElvUI
 ## Group: ElvUI
 ## Category-enUS: UI Overhaul

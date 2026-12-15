@@ -7,6 +7,12 @@ local LOCALES = {
         tabDelete = "Delete",
         tabMapPin = "Map Pin",
         tabLanguage = "Language",
+        tabSkins = "Skins",
+        skinVehicleExitButton = "Skin the vehicle / flight exit button",
+        diffTorghast = "Torghast",
+        diffBattleground = "Battleground",
+        diffArena = "Arena",
+        diffScenario = "Scenario",
 
         diffNormal = "Normal",
         diffHeroic = "Heroic",
@@ -14,7 +20,6 @@ local LOCALES = {
         diffMythicPlus = "Mythic+",
         diffTimewalking = "Timewalking",
         diffLFR = "LFR",
-        diffEpicEvent = "Epic / Event",
 
         languageLabel = "Addon language",
         hideBlizzardDiff = "Hide and replace the default Blizzard difficulty indicator on the minimap",
@@ -24,10 +29,10 @@ local LOCALES = {
         resetDifficulty = "Reset to default",
         tagsHeader = "Difficulty tags and colors",
 
-        quickDelete = "Enable/disable the item deletion confirmation button instead of typing text",
+        quickDelete = "Replace typing the confirmation word with a one-click button when deleting items",
 
-        showPinDistance = "Enable/Disable distance to Map Pin target under the pin icon",
-        showPinUnit = "Show unit suffix (m / in) next to distance",
+        showPinDistance = "Show the distance to the Map Pin target under the pin icon",
+        showPinUnit = "Show the unit suffix (m / in) next to the distance",
         pinUnitLabel = "Distance unit",
         pinUnitMeters = "Meters (m)",
         pinUnitInches = "Inches (in)",
@@ -47,13 +52,13 @@ local LOCALES = {
         tooltipInstanceLimit = "Instances in the last hour:",
         tooltipInstanceUnlock = "Next slot:",
         tooltipInstanceReady = "Available",
-        chatInstanceLimitTimer = "Instance limit is |cffff0000Reached|r: %d/%d entries in the last hour. Next slot in %s (This is a local count - if the displayed number does not match the server lockout, the server-side count may already have reached this limit)",
-        chatInstanceLimitReady = "Instance limit is |cffff0000Reached|r: %d/%d entries in the last hour. Next slot is %s (This is a local count - if the displayed number does not match the server lockout, the server-side count may already have reached this limit)",
+        chatInstanceLimitTimer = "Instance limit |cffff0000reached|r: %d/%d entries in the last hour. Next slot in %s. (This is a local count. If it does not match the server lockout, the server-side count may already have reached the limit.)",
+        chatInstanceLimitReady = "Instance limit |cffff0000reached|r: %d/%d entries in the last hour. Next slot: %s. (This is a local count. If it does not match the server lockout, the server-side count may already have reached the limit.)",
         pinTooltipTitle = "Map Pin Distance",
         deleteTooltipTitle = "Quick delete confirmation",
-        deleteTooltipDesc = "Click to confirm %s and unlock the button",
-        resetDone = "Default settings restored",
-        reloadRequired = "Type /reload to restore the default icon",
+        deleteTooltipDesc = "Click to fill in %s and unlock the confirm button",
+        resetDone = "Default settings restored.",
+        reloadRequired = "Type /reload to restore the default Blizzard difficulty indicator.",
     },
     pl = {
         addonName = "Add Little More",
@@ -62,30 +67,35 @@ local LOCALES = {
         tabDelete = "Usuwanie",
         tabMapPin = "Map Pin",
         tabLanguage = "Język",
+        tabSkins = "Stylowanie",
+        skinVehicleExitButton = "Stylowanie przycisku wyjścia z pojazdu / lotu",
+        diffTorghast = "Torghast",
+        diffBattleground = "Pole bitwy",
+        diffArena = "Arena",
+        diffScenario = "Scenariusz",
 
-        diffNormal = "Normal",
-        diffHeroic = "Heroic",
-        diffMythic = "Mythic",
-        diffMythicPlus = "Mythic+",
-        diffTimewalking = "Timewalking",
+        diffNormal = "Normalny",
+        diffHeroic = "Heroiczny",
+        diffMythic = "Mityczny",
+        diffMythicPlus = "Mityczny+",
+        diffTimewalking = "Wędrówka w czasie",
         diffLFR = "LFR",
-        diffEpicEvent = "Epic / Event",
 
         languageLabel = "Język addonu",
-        hideBlizzardDiff = "Ukryj i podmień standardowy wskaźnik trudności Blizzarda na minimapie",
+        hideBlizzardDiff = "Ukryj i zastąp domyślny wskaźnik trudności Blizzarda na minimapie",
         trackInstanceEntries = "Śledź limit wejść do instancji",
         trackInstanceEntriesDesc = "Lokalnie zliczaj wejścia do dungeonów i raidów oraz pokazuj licznik i czas odblokowania",
         fontSize = "Rozmiar czcionki tagu",
         resetDifficulty = "Przywróć domyślne",
         tagsHeader = "Tagi i kolory poziomów trudności",
 
-        quickDelete = "Włącz/wyłącz przycisk potwierdzenia usuwania itemów zamiast wpisywania tekstu",
+        quickDelete = "Zamiast wpisywać słowo potwierdzenia przy usuwaniu przedmiotów, użyj przycisku",
 
-        showPinDistance = "Włącz/wyłącz wyświetlanie odległości do celu Map Pin pod ikoną pina",
-        showPinUnit = "Pokazuj dopisek jednostki (m / in) przy odległości",
+        showPinDistance = "Pokaż odległość do celu Map Pin pod ikoną pina",
+        showPinUnit = "Pokazuj jednostkę (m / in) przy odległości",
         pinUnitLabel = "Jednostka odległości",
         pinUnitMeters = "Metry (m)",
-        pinUnitInches = "Inche (in)",
+        pinUnitInches = "Cale (in)",
         pinFontName = "Czcionka odległości Map Pin",
         pinFontSize = "Rozmiar czcionki odległości Map Pin",
         pinColor = "Kolor odległości Map Pin",
@@ -102,15 +112,16 @@ local LOCALES = {
         tooltipInstanceLimit = "Instancje w ostatniej godzinie:",
         tooltipInstanceUnlock = "Następne wejście:",
         tooltipInstanceReady = "Dostępne",
-        chatInstanceLimitTimer = "Limit wejść do instancji został |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście za %s (To licznik lokalny - jeśli wyświetlana liczba nie zgadza się z blokadą serwera, rzeczywisty licznik serwera może już osiągać ten limit)",
-        chatInstanceLimitReady = "Limit wejść do instancji został |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście jest %s (To licznik lokalny - jeśli wyświetlana liczba nie zgadza się z blokadą serwera, rzeczywisty licznik serwera może już osiągać ten limit)",
+        chatInstanceLimitTimer = "Limit wejść do instancji |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście za %s. (To licznik lokalny. Jeśli nie zgadza się z blokadą serwera, licznik po stronie serwera mógł już osiągnąć limit.)",
+        chatInstanceLimitReady = "Limit wejść do instancji |cffff0000osiągnięty|r: %d/%d wejść w ostatniej godzinie. Następne wejście: %s. (To licznik lokalny. Jeśli nie zgadza się z blokadą serwera, licznik po stronie serwera mógł już osiągnąć limit.)",
         pinTooltipTitle = "Odległość Map Pin",
         deleteTooltipTitle = "Szybkie potwierdzenie usunięcia",
-        deleteTooltipDesc = "Kliknij, aby zatwierdzić %s i odblokować przycisk",
-        resetDone = "Przywrócono domyślne ustawienia.",
-        reloadRequired = "Wpisz /reload, aby przywrócić domyślną ikonę",
+        deleteTooltipDesc = "Kliknij, aby wpisać %s i odblokować przycisk potwierdzenia",
+        resetDone = "Przywrócono ustawienia domyślne.",
+        reloadRequired = "Wpisz /reload, aby przywrócić domyślny wskaźnik trudności Blizzarda.",
     },
 }
+
 local DEFAULT_DIFFS = {
     [1]  = { labelKey = "diffNormal",      tag = "N",   color = "0fff00" },
     [2]  = { labelKey = "diffHeroic",      tag = "H",   color = "206fff" },
@@ -121,7 +132,10 @@ local DEFAULT_DIFFS = {
     [14] = { labelKey = "diffNormal",      tag = "N",   color = "0fff00" },
     [15] = { labelKey = "diffHeroic",      tag = "H",   color = "206fff" },
     [16] = { labelKey = "diffMythic",      tag = "M",   color = "af39ff" },
-    [40] = { labelKey = "diffEpicEvent",   tag = "EP",  color = "feff00" },
+    TORGHAST = { labelKey = "diffTorghast", tag = "TG", color = "f6f6ff" },
+    PVP_BATTLEGROUND = { labelKey = "diffBattleground", tag = "BG", color = "e6e444" },
+    PVP_ARENA = { labelKey = "diffArena", tag = "ARENA", color = "ff393e" },
+    SCENARIO = { labelKey = "diffScenario", tag = "SC", color = "49ffc2" },
 }
 
 local ID_ALIASES = {
@@ -145,7 +159,9 @@ local FIXED_RAID_SIZES = {
     [9] = 40,
 }
 
-local DIFF_ORDER = { 1, 2, 23, 8, 24, 17, 40 }
+local DIFF_ORDER = { 1, 2, 23, 8, 24, 17, "TORGHAST", "PVP_BATTLEGROUND", "PVP_ARENA", "SCENARIO" }
+
+local PVP_SCENARIO_IDS = { [25] = true, [32] = true, [45] = true }
 
 local DEFAULTS = {
     language = "en",
@@ -167,11 +183,15 @@ local DEFAULTS = {
     pinOffsetY = 6,
     instanceEntries = {},
     trackInstanceEntries = true,
+    skinVehicleExitButton = true,
 }
 
 ELVUI_ALM = type(ELVUI_ALM) == "table" and ELVUI_ALM or {}
 
+local dbChecked = false
+
 local function EnsureDB()
+    if dbChecked and type(ELVUI_ALM) == "table" then return end
     if type(ELVUI_ALM) ~= "table" then
         ELVUI_ALM = {}
     end
@@ -198,6 +218,7 @@ local function EnsureDB()
     if ELVUI_ALM.pinUnit ~= "meters" and ELVUI_ALM.pinUnit ~= "inches" then
         ELVUI_ALM.pinUnit = "meters"
     end
+    dbChecked = true
 end
 
 local function L(key)
@@ -211,6 +232,7 @@ local function GetDiffLabel(diffID)
     if not def then return tostring(diffID) end
     return L(def.labelKey)
 end
+
 local WOW_DEFAULT_FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 
 local BUILTIN_FONTS = {
@@ -273,10 +295,10 @@ local function GetPinFontValues()
     return values
 end
 
-local function ResolvePinFontPath(fontKey)
+local function ResolvePinFontPathUncached(fontKey)
     local fallback = STANDARD_TEXT_FONT or WOW_DEFAULT_FONT or "Fonts\\FRIZQT__.TTF"
     if not fontKey or fontKey == "" or fontKey == "__WOW_DEFAULT__" then
-        return fallback
+        return fallback, true
     end
 
     if type(fontKey) == "string" and fontKey:sub(1, 4) == "LSM:" then
@@ -285,31 +307,36 @@ local function ResolvePinFontPath(fontKey)
         if LSM and LSM.Fetch then
             local fetched = LSM:Fetch("font", lsmName, true)
             if type(fetched) == "string" and fetched ~= "" then
-                return fetched
+                return fetched, true
             end
         end
     end
 
     for _, item in ipairs(GetAvailablePinFonts()) do
         if item.key == fontKey and type(item.path) == "string" and item.path ~= "" then
-            return item.path
+            return item.path, true
         end
     end
 
     if fontKey == "DORIS_PP" then
-        local candidatePaths = {
-            "Interface\\AddOns\\SharedMedia\\fonts\\DorisPP.ttf",
-            "Interface\\AddOns\\SharedMedia_MyMedia\\DorisPP.ttf",
-            "Interface\\AddOns\\ElvUI\\Core\\Media\\Fonts\\DorisPP.ttf",
-        }
-        for _, p in ipairs(candidatePaths) do
-            if type(p) == "string" and p ~= "" then
-                return p
-            end
-        end
+        return "Interface\\AddOns\\SharedMedia\\fonts\\DorisPP.ttf", true
     end
 
-    return fallback
+    return fallback, false
+end
+
+local pinFontPathCache = {}
+
+local function ResolvePinFontPath(fontKey)
+    local cacheKey = fontKey or ""
+    local cached = pinFontPathCache[cacheKey]
+    if cached then return cached end
+
+    local path, resolved = ResolvePinFontPathUncached(fontKey)
+    if resolved then
+        pinFontPathCache[cacheKey] = path
+    end
+    return path
 end
 
 local function ApplyFontPath(fontString, fontPath, size, flags)
@@ -320,10 +347,22 @@ local function ApplyFontPath(fontString, fontPath, size, flags)
     end
     local finalFlags = flags or "OUTLINE"
     local pathToUse = (type(fontPath) == "string" and fontPath ~= "") and fontPath or WOW_DEFAULT_FONT
-    local ok = pcall(fontString.SetFont, fontString, pathToUse, finalSize, finalFlags)
-    if not ok then
-        ok = pcall(fontString.SetFont, fontString, WOW_DEFAULT_FONT, finalSize, "OUTLINE")
+
+    if fontString._almFontPath == pathToUse
+        and fontString._almFontSize == finalSize
+        and fontString._almFontFlags == finalFlags then
+        local _, currentSize = fontString:GetFont()
+        if currentSize == finalSize then return end
     end
+
+    local ok = pcall(fontString.SetFont, fontString, pathToUse, finalSize, finalFlags)
+    if ok then
+        fontString._almFontPath = pathToUse
+        fontString._almFontSize = finalSize
+        fontString._almFontFlags = finalFlags
+        return
+    end
+    ok = pcall(fontString.SetFont, fontString, WOW_DEFAULT_FONT, finalSize, "OUTLINE")
     if not ok then
         pcall(fontString.SetFont, fontString, "Fonts\\FRIZQT__.TTF", finalSize, "OUTLINE")
     end
@@ -406,6 +445,7 @@ local function GetDiffConfig(id)
         color = (custom and custom.color ~= nil and custom.color ~= "") and custom.color or def.color,
     }
 end
+
 local function SuppressDefaultDifficulty()
     if not ELVUI_ALM.hideBlizzardDiff then return end
 
@@ -458,6 +498,7 @@ local function SuppressDefaultDifficulty()
         end
     end
 end
+
 local function GetTargetMinimap()
     if _G.ElvUI and _G.MMHolder and _G.MMHolder:IsShown() then
         return _G.MMHolder, true
@@ -503,16 +544,29 @@ local function GetCurrentDifficultyInfo()
     local name, _, difficultyID, difficultyName, maxPlayers, _, _, _, instanceGroupSize = GetInstanceInfo()
 
     local lorewalking = IsLorewalkingActive(difficultyName)
+    local lowerName = type(name) == "string" and name:lower() or ""
+    if lowerName:find("garrison", 1, true) then
+        return nil
+    end
     if not inInstance and not lorewalking then
         return nil
     end
 
     local lookupID = lorewalking and 24 or difficultyID
     local canonicalID = ID_ALIASES[lookupID] or lookupID
+    if lowerName:find("torghast", 1, true) then
+        canonicalID = "TORGHAST"
+    elseif instanceType == "arena" then
+        canonicalID = "PVP_ARENA"
+    elseif instanceType == "pvp" or PVP_SCENARIO_IDS[difficultyID] then
+        canonicalID = "PVP_BATTLEGROUND"
+    elseif instanceType == "scenario" then
+        canonicalID = "SCENARIO"
+    end
     local cfg = GetDiffConfig(canonicalID)
 
     local sizeSuffix = ""
-    if not lorewalking and instanceType == "raid" and FIXED_RAID_SIZES[difficultyID] then
+    if canonicalID ~= "TORGHAST" and canonicalID ~= "PVP_ARENA" and canonicalID ~= "PVP_BATTLEGROUND" and canonicalID ~= "SCENARIO" and not lorewalking and instanceType == "raid" and FIXED_RAID_SIZES[difficultyID] then
         sizeSuffix = tostring(FIXED_RAID_SIZES[difficultyID])
     end
 
@@ -545,9 +599,14 @@ end
 
 local lastInfo = {}
 
-local function UpdateTag()
-    SuppressDefaultDifficulty()
-    ApplyStyle()
+local layoutApplied = false
+
+local function UpdateTag(forceLayout)
+    if forceLayout or not layoutApplied then
+        SuppressDefaultDifficulty()
+        ApplyStyle()
+        layoutApplied = true
+    end
     local formattedTag, instName, diffName, diffColor, groupSize = GetCurrentDifficultyInfo()
     lastInfo = {
         instName = instName,
@@ -585,6 +644,165 @@ local function SkinButtonElvUI(btn)
         btn._mdtSkinned = true
     end
 end
+
+local VEHICLE_EXIT_RETRY_DELAYS = { 0, 0.1, 0.5, 1.5 }
+local vehicleExitScheduled = false
+
+local function ApplyVehicleExitButtonSkin()
+    EnsureDB()
+
+    if not ELVUI_ALM.skinVehicleExitButton then return end
+    if not _G.ElvUI then return end
+
+    local button = _G.MainMenuBarVehicleLeaveButton
+    if not button then return end
+
+    if not button:IsShown() then return end
+
+    if type(button.CreateBackdrop) ~= "function"
+        or type(button.StyleButton) ~= "function" then
+        return
+    end
+
+    if not button.backdrop then
+        local ok = pcall(button.CreateBackdrop, button, nil, true)
+        if not ok then return end
+    end
+    if button.backdrop and button.backdrop.IsShown and not button.backdrop:IsShown() then
+        button.backdrop:Show()
+    end
+
+    if not button.hover then
+        pcall(button.StyleButton, button, nil, true, true)
+    end
+
+    local E = unpack(_G.ElvUI)
+    local arrowPath = E and E.Media and E.Media.Textures and E.Media.Textures.ArrowUp
+
+    local function StyleTexture(tex, r, g, b)
+        if not tex then return end
+        if arrowPath then
+            if tex._almArrow and tex:GetTexture() == arrowPath then return end
+            tex._almArrow = true
+            pcall(function()
+                tex:ClearAllPoints()
+                tex:SetPoint("TOPLEFT", button, "TOPLEFT", 4, -4)
+                tex:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -4, 4)
+                tex:SetTexture(arrowPath)
+                tex:SetTexCoord(0, 1, 0, 1)
+                tex:SetRotation(math.pi)
+                tex:SetVertexColor(r, g, b)
+            end)
+        else
+            pcall(tex.SetTexCoord, tex, 0.220625, 0.799375, 0.220625, 0.779375)
+        end
+    end
+
+    StyleTexture(button:GetNormalTexture(), 1, 1, 1)
+    StyleTexture(button:GetPushedTexture(), 1, 0, 0)
+
+    if hooksecurefunc and not button._almHighlightHooked then
+        hooksecurefunc(button, "SetHighlightTexture", function(self, texture)
+            local hover = self.hover
+            if hover and texture ~= hover then
+                self:SetHighlightTexture(hover)
+            end
+        end)
+
+        button._almHighlightHooked = true
+    end
+
+    local hover = button.hover
+    if hover and button.GetHighlightTexture and button:GetHighlightTexture() ~= hover then
+        pcall(button.SetHighlightTexture, button, hover)
+    end
+
+    button._almVehicleExitSkinned = true
+end
+
+local function ScheduleVehicleExitSkin()
+    if vehicleExitScheduled then return end
+    vehicleExitScheduled = true
+
+    local last = #VEHICLE_EXIT_RETRY_DELAYS
+    for i, delay in ipairs(VEHICLE_EXIT_RETRY_DELAYS) do
+        C_Timer.After(delay, function()
+            ApplyVehicleExitButtonSkin()
+            if i == last then
+                vehicleExitScheduled = false
+            end
+        end)
+    end
+end
+
+local function ReapplyVehicleExitButtonSkin()
+    ApplyVehicleExitButtonSkin()
+    ScheduleVehicleExitSkin()
+end
+
+local function HookVehicleExitButtonSkin()
+    local button = _G.MainMenuBarVehicleLeaveButton
+
+    if button and not button._almVehicleExitHooked then
+        button._almVehicleExitHooked = true
+
+        for _, method in ipairs({ "Update", "UpdateShownState", "Show", "SetShown" }) do
+            if type(button[method]) == "function" then
+                pcall(hooksecurefunc, button, method, ReapplyVehicleExitButtonSkin)
+            end
+        end
+
+        pcall(button.HookScript, button, "OnShow", ReapplyVehicleExitButtonSkin)
+    end
+
+    if _G.ElvUI then
+        local E = unpack(_G.ElvUI)
+        local AB = E and E:GetModule("ActionBars", true)
+
+        if AB then
+            if type(AB.CreateVehicleLeave) == "function"
+                and not AB._almVehicleExitCreateHooked then
+
+                AB._almVehicleExitCreateHooked = true
+                hooksecurefunc(AB, "CreateVehicleLeave", function()
+                    C_Timer.After(0, function()
+                        HookVehicleExitButtonSkin()
+                        ReapplyVehicleExitButtonSkin()
+                    end)
+                end)
+            end
+
+            if type(AB.UpdateVehicleLeave) == "function"
+                and not AB._almVehicleExitUpdateHooked then
+
+                AB._almVehicleExitUpdateHooked = true
+                hooksecurefunc(AB, "UpdateVehicleLeave", ReapplyVehicleExitButtonSkin)
+            end
+        end
+    end
+
+    ReapplyVehicleExitButtonSkin()
+end
+
+local vehicleExitEventFrame = CreateFrame("Frame")
+for _, eventName in ipairs({
+    "PLAYER_ENTERING_WORLD",
+    "PLAYER_CONTROL_LOST",
+    "PLAYER_CONTROL_GAINED",
+    "UPDATE_BONUS_ACTIONBAR",
+    "UPDATE_POSSESS_BAR",
+    "UPDATE_VEHICLE_ACTIONBAR",
+    "UNIT_ENTERED_VEHICLE",
+    "UNIT_EXITED_VEHICLE",
+    "VEHICLE_UPDATE",
+    "TAXIMAP_OPENED",
+    "TAXIMAP_CLOSED",
+}) do
+    pcall(vehicleExitEventFrame.RegisterEvent, vehicleExitEventFrame, eventName)
+end
+vehicleExitEventFrame:SetScript("OnEvent", function()
+    HookVehicleExitButtonSkin()
+end)
 
 local function OpenElvUIOptions()
     if _G.ElvUI then
@@ -779,18 +997,19 @@ badge:SetScript("OnEvent", function(_, event, message)
     end
     if event == "PLAYER_ENTERING_WORLD" then
         if ELVUI_ALM.trackInstanceEntries == false then
-            UpdateTag()
+            UpdateTag(true)
             return
         end
         C_Timer.After(0.5, function()
             if ELVUI_ALM.trackInstanceEntries == false then return end
             TrackInstanceEntry()
-            UpdateTag()
+            UpdateTag(true)
         end)
         return
     end
-    UpdateTag()
+    UpdateTag(event == "ZONE_CHANGED_NEW_AREA")
 end)
+
 local YARDS_TO_METERS = 0.9144
 local YARDS_TO_INCHES = 36
 
@@ -806,6 +1025,7 @@ local lastDisplayedString = ""
 local pinTicker = 0
 local UpdatePinDistance
 local RefreshPinDistance
+local UpdatePinPolling
 
 local function GetNativePinText()
     local frame = _G.SuperTrackedFrame
@@ -889,6 +1109,7 @@ local function IsNativePinVisible(frame)
     end
     return true
 end
+
 UpdatePinDistance = function()
     if not ELVUI_ALM then return false end
 
@@ -963,6 +1184,9 @@ RefreshPinDistance = function()
         pcall(frame.UpdateDistanceText, frame)
     end
     UpdatePinDistance()
+    if UpdatePinPolling then
+        UpdatePinPolling()
+    end
 end
 
 pinFrame:RegisterEvent("ADDON_LOADED")
@@ -971,7 +1195,6 @@ pinFrame:RegisterEvent("SUPER_TRACKING_CHANGED")
 pinFrame:RegisterEvent("PLAYER_LOGIN")
 pinFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 pinFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-pinFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 pinFrame:SetScript("OnEvent", function(_, event, loadedName)
     if event == "ADDON_LOADED" then
         if loadedName == "Blizzard_QuestNavigation" or loadedName == "ElvUI" or loadedName == ADDON_NAME then
@@ -981,16 +1204,26 @@ pinFrame:SetScript("OnEvent", function(_, event, loadedName)
         RefreshPinDistance()
     end
 end)
-pinFrame:SetScript("OnUpdate", function(_, elapsed)
-    if hookedNativeFrame == _G.SuperTrackedFrame and hookedNativeFrame ~= nil then
-        return
-    end
+
+local pinOnUpdateActive = false
+
+local function PinFrame_OnUpdate(_, elapsed)
     pinTicker = pinTicker + elapsed
     if pinTicker >= 0.5 then
         pinTicker = 0
         RefreshPinDistance()
     end
-end)
+end
+
+UpdatePinPolling = function()
+    local hooked = hookedNativeFrame ~= nil and hookedNativeFrame == _G.SuperTrackedFrame
+    local needsPolling = not hooked
+    if needsPolling == pinOnUpdateActive then return end
+    pinOnUpdateActive = needsPolling
+    pinFrame:SetScript("OnUpdate", needsPolling and PinFrame_OnUpdate or nil)
+end
+UpdatePinPolling()
+
 local function GetRequiredDeleteWord()
     if type(DELETE_ITEM_CONFIRM_STRING) == "string" and DELETE_ITEM_CONFIRM_STRING ~= "" then
         return DELETE_ITEM_CONFIRM_STRING
@@ -1083,6 +1316,7 @@ local function PositionDeleteLayout(popup, btn, editBox)
         end
     end
 end
+
 local MDT_DELETE_POPUP_WIDTH = 360
 
 local function KeepDeletePopupCompact(popup)
@@ -1170,6 +1404,7 @@ delWatcher:RegisterEvent("DELETE_ITEM_CONFIRM")
 delWatcher:SetScript("OnEvent", function()
     C_Timer.After(0, RefreshAllPopups)
 end)
+
 local function HexToRGB(hex)
     hex = (hex or "ffffff"):gsub("#", "")
     if #hex ~= 6 then return 1, 1, 1 end
@@ -1193,6 +1428,7 @@ local function SetCustomColor(diffID, r, g, b)
     ELVUI_ALM.customDiffs[diffID].color = RGBToHex(r, g, b)
     UpdateTag()
 end
+
 local elvuiPluginRegistered = false
 
 local function BuildOptionsTable()
@@ -1209,7 +1445,7 @@ local function BuildOptionsTable()
                 if val then
                     SuppressDefaultDifficulty()
                 else
-                    print("|cff00ccff[MDT]|r " .. L("reloadRequired"))
+                    print("|cff00b3ff[Add Little More]|r " .. L("reloadRequired"))
                 end
             end,
         },
@@ -1447,8 +1683,29 @@ local function BuildOptionsTable()
                     },
                 },
             },
-            language = {
+            skins = {
                 order = 4,
+                type = "group",
+                name = L("tabSkins"),
+                args = {
+                    skinVehicleExitButton = {
+                        order = 1,
+                        type = "toggle",
+                        width = "full",
+                        name = L("skinVehicleExitButton"),
+                        get = function() EnsureDB(); return ELVUI_ALM.skinVehicleExitButton ~= false end,
+                        set = function(_, val)
+                            EnsureDB()
+                            ELVUI_ALM.skinVehicleExitButton = not not val
+                            if val then
+                                HookVehicleExitButtonSkin()
+                            end
+                        end,
+                    },
+                },
+            },
+            language = {
+                order = 5,
                 type = "group",
                 name = L("tabLanguage"),
                 args = {
@@ -1520,7 +1777,6 @@ local function RegisterElvUIOptions()
     local function applyOptions()
         if E and E.Options and E.Options.args then
             E.Options.args.AddLittleMoreElvUI = BuildOptionsTable()
-
         end
         createMinimapMover()
     end
@@ -1537,21 +1793,28 @@ end
 local initFrame = CreateFrame("Frame")
 initFrame:RegisterEvent("ADDON_LOADED")
 initFrame:RegisterEvent("PLAYER_LOGIN")
+initFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+
 initFrame:SetScript("OnEvent", function(_, event, loadedName)
-    if event == "ADDON_LOADED" and loadedName == ADDON_NAME then
-        EnsureDB()
-        RegisterElvUIOptions()
-        SuppressDefaultDifficulty()
-        UpdateTag()
-        RefreshPinDistance()
-    elseif event == "ADDON_LOADED" and loadedName == "ElvUI" then
-        RegisterElvUIOptions()
-        UpdateTag()
-        RefreshPinDistance()
-    elseif event == "PLAYER_LOGIN" then
-        RegisterElvUIOptions()
-        UpdateTag()
-        RefreshPinDistance()
+    if event == "ADDON_LOADED" then
+        if loadedName == ADDON_NAME then
+            EnsureDB()
+            RegisterElvUIOptions()
+            UpdateTag(true)
+            HookVehicleExitButtonSkin()
+        elseif loadedName == "ElvUI" then
+            RegisterElvUIOptions()
+            UpdateTag(true)
+            HookVehicleExitButtonSkin()
+        elseif loadedName == "Blizzard_MainMenuBar" or loadedName == "Blizzard_ActionBar" then
+            HookVehicleExitButtonSkin()
+        end
+        return
+    end
+
+    RegisterElvUIOptions()
+    if event == "PLAYER_LOGIN" then
+        UpdateTag(true)
     end
 end)
 
@@ -1617,5 +1880,44 @@ SlashCmdList["MDTPINSTATE"] = function()
         tostring(shown),
         tostring(distance),
         tostring(value)
+    ))
+end
+
+SLASH_ALMVEHICLE1 = "/almvehicle"
+SlashCmdList["ALMVEHICLE"] = function()
+    local button = _G.MainMenuBarVehicleLeaveButton
+    local prefix = "|cff00ccff[Add Little More vehicle]|r "
+    if not button then
+        print(prefix .. "MainMenuBarVehicleLeaveButton = nil")
+        return
+    end
+
+    local normal = button:GetNormalTexture()
+    local coords = normal and { normal:GetTexCoord() } or {}
+    local possessVisible = C_ActionBar and C_ActionBar.IsPossessBarVisible and C_ActionBar.IsPossessBarVisible()
+    local bar1 = _G.ElvUI_Bar1
+    local bar1Button12 = _G.ElvUI_Bar1Button12
+
+    print(string.format(
+        "%sonTaxi=%s canExit=%s shown=%s skinned=%s hooked=%s backdrop=%s backdropShown=%s hover=%s possessBar=%s",
+        prefix,
+        tostring(UnitOnTaxi and UnitOnTaxi("player")),
+        tostring(CanExitVehicle and CanExitVehicle()),
+        tostring(button:IsShown()),
+        tostring(button._almVehicleExitSkinned),
+        tostring(button._almVehicleExitHooked),
+        tostring(button.backdrop ~= nil),
+        tostring(button.backdrop and button.backdrop:IsShown()),
+        tostring(button.hover ~= nil),
+        tostring(possessVisible)
+    ))
+    print(string.format(
+        "%snormalTexCoord(left,top)=%s,%s size=%s alpha=%s | ElvUI_Bar1 state=%s Bar1Button12 shown=%s",
+        prefix,
+        tostring(coords[1]), tostring(coords[2]),
+        tostring(button:GetWidth()),
+        tostring(button:GetAlpha()),
+        tostring(bar1 and bar1:GetAttribute("state")),
+        tostring(bar1Button12 and bar1Button12:IsShown())
     ))
 end
