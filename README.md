@@ -16,9 +16,9 @@ Originally made it for myself because I don't like digging through big addons fo
 
 ## Improvements
 
-* **Instance difficulty tracking on minimap** — customizable colors and names plus tooltip information.
-* **Map pin text distance** — shows distance with units and customizable colors below the indicator.
-* **Item deletion confirmation** — no typing `DELETE`, just click the button.
+* **Instance difficulty tracking on minimap** — customizable colors and names plus tooltip information
+* **Map pin text distance** — shows distance with units and customizable colors below the indicator
+* **Item deletion confirmation** — no typing `DELETE`, just click the button
 * **Instance limit counter**
 * **Skin for the Vehicle / Flight exit button**
 
@@ -28,4 +28,4 @@ Originally made it for myself because I don't like digging through big addons fo
 * **Polish** <img src="https://i.imgur.com/IohHqcW.png" alt="PL" width="18">
 
 > [!WARNING]
-> You need **[ElvUI](https://tukui.org/elvui)** to use this addon.
+> You need **[ElvUI](https://tukui.org/elvui)** to use this addon
