@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Supported Versions
-Updates and critical bug fixes are only provided for the latest release of the addon:
+Updates and bug fixes are only provided for the latest release of the addon:
 
 | Version | Supported |
 | ------- | --------- |
