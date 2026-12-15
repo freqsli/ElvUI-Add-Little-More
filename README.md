@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/freqsli/ElvUI-Add-Little-More/refs/heads/main/logo.jpeg" alt="ElvUI - Add Little More Logo" width="220">
+  <img src="https://raw.githubusercontent.com/freqsli/ElvUI-Add-Little-More/refs/heads/main/images/logo.jpeg" alt="ElvUI - Add Little More Logo" width="220">
 </p>
 
 <h1 align="center">ElvUI - Add Little More</h1>
