@@ -21,6 +21,10 @@ Originally made it for myself because I don't like digging through big addons fo
 * **Item deletion confirmation** — no typing `DELETE`, just click the button
 * **Instance limit counter**
 * **Skin for the Vehicle / Flight exit button**
+  
+  - Vehicle / Flight exit button
+  - All The Things
+  - RareScanner
 
 ## Current Supported Languages
 
