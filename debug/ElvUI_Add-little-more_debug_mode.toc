@@ -3,7 +3,7 @@
 ## Title: |cff1784d1ElvUI|r |cff00b3ffAdd Little More|r |cffff2020Debug|r
 ## Notes: Debug mode for Add Little More Addon
 ## Author: Freqsli
-## Version: 1.0-beta
+## Version: 1.0.1
 ## RequiredDeps: ElvUI
 ## Group: ElvUI
 ## Category-enUS: UI Overhaul
