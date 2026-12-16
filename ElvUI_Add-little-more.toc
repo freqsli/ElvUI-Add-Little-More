@@ -1,11 +1,15 @@
-## Interface: 120000
+## Interface: 120107
+## IconTexture: Interface\AddOns\ElvUI_Add-little-more\ElvUI_Add-little-more.jpeg
 ## Title: |cff1784d1ElvUI|r |cff00b3ffAdd Little More|r
 ## Notes: A small collection of simple features inspired by various ElvUI tweaks
 ## Author: Freqsli
-## Version: 1.2
+## Version: 1.3
 ## RequiredDeps: ElvUI
+## OptionalDeps: RareScanner, AllTheThings
 ## Group: ElvUI
 ## Category-enUS: UI Overhaul
+## X-Curse-Project-ID: 1867149
+## Category: User Interface
 ## SavedVariables: ELVUI_ALM
 
 ElvUI_Add-little-more.lua

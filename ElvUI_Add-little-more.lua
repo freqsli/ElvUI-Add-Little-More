@@ -6,9 +6,17 @@ local LOCALES = {
         tabDifficulty = "Instance",
         tabDelete = "Delete",
         tabMapPin = "Map Pin",
-        tabLanguage = "Language",
+        tabLanguage = "Other",
+        languageHeader = "Language",
+        githubHeader = "Reports and Updates",
+        githubDesc = "You can report bugs and track updates on GitHub:",
+        githubUrlLabel = "Copy and paste link (CTRL + C / CTRL + V)",
         tabSkins = "Skins",
-        skinVehicleExitButton = "Skin the vehicle / flight exit button",
+        skinVehicleExitButton = "Vehicle / flight exit button",
+        skinRareScannerButton = "RareScanner Addon",
+        requiresRareScanner = "Requires the RareScanner addon to be enabled for this skin to work",
+        skinAllTheThings = "All The Things Addon",
+        requiresAllTheThings = "Requires the AllTheThings addon to be enabled for this skin to work",
         diffTorghast = "Torghast",
         diffBattleground = "Battleground",
         diffArena = "Arena",
@@ -66,9 +74,17 @@ local LOCALES = {
         tabDifficulty = "Instancje",
         tabDelete = "Usuwanie",
         tabMapPin = "Map Pin",
-        tabLanguage = "Język",
+        tabLanguage = "Inne",
+        languageHeader = "Język",
+        githubHeader = "Błędy i Aktualizacje",
+        githubDesc = "Zgłaszać błędy oraz śledzić aktualizacje możesz na GitHubie",
+        githubUrlLabel = "Skopiuj i wklej link (CTRL + C / CTRL + V)",
         tabSkins = "Stylowanie",
-        skinVehicleExitButton = "Stylowanie przycisku wyjścia z pojazdu / lotu",
+        skinVehicleExitButton = "Przycisk wyjścia z pojazdu / lotu",
+        skinRareScannerButton = "RareScanner Addon",
+        requiresRareScanner = "Do działania tego stylowania wymagany jest włączony addon RareScanner",
+        skinAllTheThings = "All The Things Addon",
+        requiresAllTheThings = "Do działania tego stylowania wymagany jest włączony dodatek AllTheThings",
         diffTorghast = "Torghast",
         diffBattleground = "Pole bitwy",
         diffArena = "Arena",
@@ -184,9 +200,17 @@ local DEFAULTS = {
     instanceEntries = {},
     trackInstanceEntries = true,
     skinVehicleExitButton = true,
+    skinAllTheThings = true,
 }
 
 ELVUI_ALM = type(ELVUI_ALM) == "table" and ELVUI_ALM or {}
+
+local activeLocale = LOCALES.en
+
+local function SyncActiveLocale()
+    local lang = (type(ELVUI_ALM) == "table" and ELVUI_ALM.language) or "en"
+    activeLocale = LOCALES[lang] or LOCALES.en
+end
 
 local dbChecked = false
 
@@ -215,16 +239,35 @@ local function EnsureDB()
     if ELVUI_ALM.language ~= "en" and ELVUI_ALM.language ~= "pl" then
         ELVUI_ALM.language = "en"
     end
+    SyncActiveLocale()
     if ELVUI_ALM.pinUnit ~= "meters" and ELVUI_ALM.pinUnit ~= "inches" then
         ELVUI_ALM.pinUnit = "meters"
+    end
+    if ELVUI_ALM.skinRareScannerButton == nil then
+        local hasRS = false
+        if C_AddOns and C_AddOns.DoesAddOnExist then
+            hasRS = C_AddOns.DoesAddOnExist("RareScanner") == true
+        elseif GetAddOnInfo then
+            local name = GetAddOnInfo("RareScanner")
+            hasRS = name ~= nil
+        end
+        if not hasRS then
+            if C_AddOns and C_AddOns.IsAddOnLoaded then
+                hasRS = C_AddOns.IsAddOnLoaded("RareScanner") == true
+            elseif IsAddOnLoaded then
+                hasRS = IsAddOnLoaded("RareScanner") == true
+            end
+        end
+        ELVUI_ALM.skinRareScannerButton = hasRS or (_G.RARESCANNER_BUTTON ~= nil)
     end
     dbChecked = true
 end
 
 local function L(key)
-    EnsureDB()
-    local langTable = LOCALES[ELVUI_ALM.language] or LOCALES.en
-    return langTable[key] or LOCALES.en[key] or key
+    if not dbChecked then
+        EnsureDB()
+    end
+    return activeLocale[key] or LOCALES.en[key] or key
 end
 
 local function GetDiffLabel(diffID)
@@ -287,11 +330,17 @@ local function GetAvailablePinFonts()
     return list
 end
 
+local cachedPinFontValues = nil
+
 local function GetPinFontValues()
+    if cachedPinFontValues then
+        return cachedPinFontValues
+    end
     local values = {}
     for _, item in ipairs(GetAvailablePinFonts()) do
         values[item.key] = item.label
     end
+    cachedPinFontValues = values
     return values
 end
 
@@ -312,7 +361,7 @@ local function ResolvePinFontPathUncached(fontKey)
         end
     end
 
-    for _, item in ipairs(GetAvailablePinFonts()) do
+    for _, item in ipairs(BUILTIN_FONTS) do
         if item.key == fontKey and type(item.path) == "string" and item.path ~= "" then
             return item.path, true
         end
@@ -433,17 +482,31 @@ local function GetActualPartyOrRaidCount()
     return 1
 end
 
+local diffConfigCache = {}
+
 local function GetDiffConfig(id)
     EnsureDB()
     local canonicalID = ID_ALIASES[id] or id
     local def = DEFAULT_DIFFS[canonicalID]
     if not def then return nil end
     local custom = ELVUI_ALM.customDiffs and ELVUI_ALM.customDiffs[canonicalID]
-    return {
-        label = GetDiffLabel(canonicalID),
-        tag = (custom and custom.tag ~= nil and custom.tag ~= "") and custom.tag or def.tag,
-        color = (custom and custom.color ~= nil and custom.color ~= "") and custom.color or def.color,
-    }
+    local tag = (custom and custom.tag ~= nil and custom.tag ~= "") and custom.tag or def.tag
+    local color = (custom and custom.color ~= nil and custom.color ~= "") and custom.color or def.color
+    local lang = ELVUI_ALM.language or "en"
+    local cacheKey = tostring(tag) .. "|" .. tostring(color) .. "|" .. tostring(lang)
+
+    local cached = diffConfigCache[canonicalID]
+    if cached and cached._key == cacheKey then
+        return cached
+    end
+
+    local entry = cached or {}
+    entry.label = GetDiffLabel(canonicalID)
+    entry.tag = tag
+    entry.color = color
+    entry._key = cacheKey
+    diffConfigCache[canonicalID] = entry
+    return entry
 end
 
 local function SuppressDefaultDifficulty()
@@ -451,16 +514,16 @@ local function SuppressDefaultDifficulty()
 
     if _G.MinimapCluster and _G.MinimapCluster.InstanceDifficulty then
         local idf = _G.MinimapCluster.InstanceDifficulty
-        idf:SetAlpha(0)
-        idf:Hide()
-        if not idf._mdtHooked then
+        if idf:GetAlpha() ~= 0 then idf:SetAlpha(0) end
+        if idf:IsShown() then idf:Hide() end
+        if not idf._almHooked then
             hooksecurefunc(idf, "Show", function(self)
                 if ELVUI_ALM.hideBlizzardDiff then
                     self:SetAlpha(0)
                     self:Hide()
                 end
             end)
-            idf._mdtHooked = true
+            idf._almHooked = true
         end
     end
 
@@ -471,16 +534,16 @@ local function SuppressDefaultDifficulty()
     }
     for _, f in ipairs(legacyFrames) do
         if f then
-            f:SetAlpha(0)
-            f:Hide()
-            if not f._mdtHooked then
+            if f:GetAlpha() ~= 0 then f:SetAlpha(0) end
+            if f:IsShown() then f:Hide() end
+            if not f._almHooked then
                 hooksecurefunc(f, "Show", function(self)
                     if ELVUI_ALM.hideBlizzardDiff then
                         self:SetAlpha(0)
                         self:Hide()
                     end
                 end)
-                f._mdtHooked = true
+                f._almHooked = true
             end
         end
     end
@@ -488,13 +551,13 @@ local function SuppressDefaultDifficulty()
     if _G.ElvUI then
         local E = unpack(_G.ElvUI)
         local MM = E and E:GetModule("Minimap", true)
-        if MM and MM.UpdateSettings and not MM._mdtHooked then
+        if MM and MM.UpdateSettings and not MM._almHooked then
             hooksecurefunc(MM, "UpdateSettings", function()
                 if ELVUI_ALM.hideBlizzardDiff and _G.MinimapCluster and _G.MinimapCluster.InstanceDifficulty then
                     _G.MinimapCluster.InstanceDifficulty:Hide()
                 end
             end)
-            MM._mdtHooked = true
+            MM._almHooked = true
         end
     end
 end
@@ -509,7 +572,7 @@ local function GetTargetMinimap()
     return _G.Minimap, false
 end
 
-local badge = CreateFrame("Frame", "MDT_BadgeFrame", UIParent)
+local badge = CreateFrame("Frame", "ALM_BadgeFrame", UIParent)
 badge:SetSize(110, 22)
 badge:SetFrameStrata("MEDIUM")
 badge:EnableMouse(true)
@@ -541,20 +604,23 @@ end
 
 local function GetCurrentDifficultyInfo()
     local inInstance, instanceType = IsInInstance()
-    local name, _, difficultyID, difficultyName, maxPlayers, _, _, _, instanceGroupSize = GetInstanceInfo()
-
-    local lorewalking = IsLorewalkingActive(difficultyName)
-    local lowerName = type(name) == "string" and name:lower() or ""
-    if lowerName:find("garrison", 1, true) then
+    local lorewalking = IsLorewalkingActive()
+    if not inInstance and not lorewalking then
         return nil
     end
-    if not inInstance and not lorewalking then
+
+    local name, _, difficultyID, difficultyName, maxPlayers, _, _, _, instanceGroupSize = GetInstanceInfo()
+    if not lorewalking then
+        lorewalking = IsLorewalkingActive(difficultyName)
+    end
+    local lowerName = type(name) == "string" and name:lower() or ""
+    if lowerName ~= "" and lowerName:find("garrison", 1, true) then
         return nil
     end
 
     local lookupID = lorewalking and 24 or difficultyID
     local canonicalID = ID_ALIASES[lookupID] or lookupID
-    if lowerName:find("torghast", 1, true) then
+    if lowerName ~= "" and lowerName:find("torghast", 1, true) then
         canonicalID = "TORGHAST"
     elseif instanceType == "arena" then
         canonicalID = "PVP_ARENA"
@@ -608,19 +674,21 @@ local function UpdateTag(forceLayout)
         layoutApplied = true
     end
     local formattedTag, instName, diffName, diffColor, groupSize = GetCurrentDifficultyInfo()
-    lastInfo = {
-        instName = instName,
-        diffName = diffName,
-        diffColor = diffColor,
-        groupSize = groupSize,
-    }
+    lastInfo.instName = instName
+    lastInfo.diffName = diffName
+    lastInfo.diffColor = diffColor
+    lastInfo.groupSize = groupSize
 
     if formattedTag then
         SafeSetText(text, formattedTag, ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
-        badge:Show()
+        if not badge:IsShown() then
+            badge:Show()
+        end
     else
-        SafeSetText(text, "", ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
-        badge:Hide()
+        if badge:IsShown() then
+            SafeSetText(text, "", ELVUI_ALM.fontSize or 12, ELVUI_ALM.outline or "OUTLINE")
+            badge:Hide()
+        end
     end
 end
 
@@ -636,17 +704,16 @@ local function SkinTooltipElvUI(tt)
 end
 
 local function SkinButtonElvUI(btn)
-    if not btn or btn._mdtSkinned or not _G.ElvUI then return end
+    if not btn or btn._almSkinned or not _G.ElvUI then return end
     local E = unpack(_G.ElvUI)
     local S = E and E:GetModule("Skins", true)
     if S and S.HandleButton then
         S:HandleButton(btn)
-        btn._mdtSkinned = true
+        btn._almSkinned = true
     end
 end
 
-local VEHICLE_EXIT_RETRY_DELAYS = { 0, 0.1, 0.5, 1.5 }
-local vehicleExitScheduled = false
+local vehicleExitTimerPending = false
 
 local function ApplyVehicleExitButtonSkin()
     EnsureDB()
@@ -720,24 +787,20 @@ local function ApplyVehicleExitButtonSkin()
     button._almVehicleExitSkinned = true
 end
 
-local function ScheduleVehicleExitSkin()
-    if vehicleExitScheduled then return end
-    vehicleExitScheduled = true
-
-    local last = #VEHICLE_EXIT_RETRY_DELAYS
-    for i, delay in ipairs(VEHICLE_EXIT_RETRY_DELAYS) do
-        C_Timer.After(delay, function()
+local function ReapplyVehicleExitButtonSkin()
+    local button = _G.MainMenuBarVehicleLeaveButton
+    if not button or not button:IsShown() then return end
+    if button._almVehicleExitSkinned and button.backdrop and button.backdrop:IsShown() then
+        return
+    end
+    ApplyVehicleExitButtonSkin()
+    if not vehicleExitTimerPending and not button._almVehicleExitSkinned and C_Timer and C_Timer.After then
+        vehicleExitTimerPending = true
+        C_Timer.After(0.15, function()
+            vehicleExitTimerPending = false
             ApplyVehicleExitButtonSkin()
-            if i == last then
-                vehicleExitScheduled = false
-            end
         end)
     end
-end
-
-local function ReapplyVehicleExitButtonSkin()
-    ApplyVehicleExitButtonSkin()
-    ScheduleVehicleExitSkin()
 end
 
 local function HookVehicleExitButtonSkin()
@@ -804,6 +867,779 @@ vehicleExitEventFrame:SetScript("OnEvent", function()
     HookVehicleExitButtonSkin()
 end)
 
+local RARE_SCANNER_RETRY_DELAYS = { 0, 0.1, 0.5, 1.5, 3, 6, 10 }
+local rareScannerSkinScheduled = false
+
+local function GetRareScannerDisplay()
+    return _G.RARESCANNER_BUTTON
+end
+
+local function IsRareScannerAvailable()
+    if C_AddOns and C_AddOns.IsAddOnLoaded then
+        return C_AddOns.IsAddOnLoaded("RareScanner") == true
+    end
+    if IsAddOnLoaded then
+        return IsAddOnLoaded("RareScanner") == true
+    end
+    return _G.RARESCANNER_BUTTON ~= nil
+end
+
+local function ApplyRareScannerDisplaySkin()
+    EnsureDB()
+    if not ELVUI_ALM.skinRareScannerButton then return true end
+    if not IsRareScannerAvailable() then return false end
+    if not _G.ElvUI then return false end
+
+    local scannerButton = GetRareScannerDisplay()
+    if not scannerButton or not scannerButton.ModelView then return false end
+    if scannerButton._almRareScannerSkinned then return true end
+
+    local E = unpack(_G.ElvUI)
+    local S = E and E:GetModule("Skins", true)
+    if not S then return false end
+
+    if scannerButton.SetScript then
+        pcall(scannerButton.SetScript, scannerButton, "OnEnter", nil)
+        pcall(scannerButton.SetScript, scannerButton, "OnLeave", nil)
+    end
+
+    if S.Proxy then
+        pcall(S.Proxy, S, "HandleButton", scannerButton)
+    elseif S.HandleButton then
+        pcall(S.HandleButton, S, scannerButton)
+    end
+
+    if scannerButton.CloseButton then
+        if S.Proxy then
+            pcall(S.Proxy, S, "HandleCloseButton", scannerButton.CloseButton)
+        elseif S.HandleCloseButton then
+            pcall(S.HandleCloseButton, S, scannerButton.CloseButton)
+        elseif S.HandleButton then
+            pcall(S.HandleButton, S, scannerButton.CloseButton)
+        end
+
+        pcall(function()
+            scannerButton.CloseButton:ClearAllPoints()
+            scannerButton.CloseButton:SetSize(20, 20)
+            scannerButton.CloseButton:SetPoint("TOPRIGHT", scannerButton, "TOPRIGHT", -3, -3)
+        end)
+    end
+
+    for _, buttonName in ipairs({ "FilterEntityButton", "UnFilterEntityButton" }) do
+        local childButton = scannerButton[buttonName]
+        if childButton then
+            if S.Proxy then
+                pcall(S.Proxy, S, "HandleButton", childButton)
+            elseif S.HandleButton then
+                pcall(S.HandleButton, S, childButton)
+            end
+            pcall(function()
+                childButton:ClearAllPoints()
+                childButton:SetSize(16, 16)
+                childButton:SetPoint("TOPLEFT", scannerButton, "TOPLEFT", 5, -5)
+            end)
+        end
+    end
+
+    if scannerButton.Title then
+        pcall(ApplyWoWFont, scannerButton.Title, 12, "OUTLINE")
+    end
+    if scannerButton.Description_text then
+        pcall(ApplyWoWFont, scannerButton.Description_text, 12, "OUTLINE")
+    end
+
+    if scannerButton.SetTemplate then
+        pcall(scannerButton.SetTemplate, scannerButton, "Transparent")
+    end
+    if S.CreateShadow then
+        pcall(S.CreateShadow, S, scannerButton)
+    elseif E.CreateShadow then
+        pcall(E.CreateShadow, E, scannerButton)
+    end
+
+    if scannerButton.Center and scannerButton.Center.Show then
+        pcall(scannerButton.Center.Show, scannerButton.Center)
+    end
+
+    if scannerButton.GetRegions then
+        for _, region in ipairs({ scannerButton:GetRegions() }) do
+            if region and region.GetObjectType and region:GetObjectType() == "Texture"
+                and region.GetTexture and region:GetTexture() == 235408 then
+                pcall(region.SetTexture, region, nil)
+            end
+        end
+    end
+
+    scannerButton._almRareScannerSkinned = true
+    return true
+end
+
+local function ScheduleRareScannerDisplaySkin()
+    if rareScannerSkinScheduled then return end
+    rareScannerSkinScheduled = true
+
+    local attempt = 1
+    local function TrySkin()
+        if ApplyRareScannerDisplaySkin() or attempt >= #RARE_SCANNER_RETRY_DELAYS then
+            rareScannerSkinScheduled = false
+            return
+        end
+
+        attempt = attempt + 1
+        C_Timer.After(RARE_SCANNER_RETRY_DELAYS[attempt], TrySkin)
+    end
+
+    C_Timer.After(RARE_SCANNER_RETRY_DELAYS[attempt], TrySkin)
+end
+
+local function HookRareScannerDisplaySkin()
+    ScheduleRareScannerDisplaySkin()
+    local scannerButton = GetRareScannerDisplay()
+    if scannerButton and not scannerButton._almRareScannerShowHooked and scannerButton.HookScript then
+        scannerButton._almRareScannerShowHooked = true
+        pcall(scannerButton.HookScript, scannerButton, "OnShow", ScheduleRareScannerDisplaySkin)
+    end
+end
+
+local attScanDone = false
+local attSeenFrames = setmetatable({}, { __mode = "k" })
+
+local function GetElvUISkins()
+    if not _G.ElvUI then return nil, nil end
+    local E = unpack(_G.ElvUI)
+    return E, E and E:GetModule("Skins", true)
+end
+
+local function IsAllTheThingsAvailable()
+    if C_AddOns and C_AddOns.IsAddOnLoaded then
+        return C_AddOns.IsAddOnLoaded("AllTheThings") == true
+    end
+    if IsAddOnLoaded then
+        return IsAddOnLoaded("AllTheThings") == true
+    end
+    return _G.AllTheThings ~= nil
+end
+
+local function IsValidATTFrame(obj)
+    if type(obj) ~= "table" then return false end
+    if type(obj.GetObjectType) ~= "function" or type(obj.SetPoint) ~= "function" then
+        return false
+    end
+    if obj.IsForbidden and obj:IsForbidden() then
+        return false
+    end
+    return true
+end
+
+local function FindATTCloseButtonInTree(frame, depth)
+    if not IsValidATTFrame(frame) or depth > 3 then return nil end
+
+    local candidates = {
+        frame.CloseButton,
+        frame.closeButton,
+        frame.Close,
+        frame.close,
+        frame.CloseBtn,
+        frame.closeBtn,
+        frame.Header and frame.Header.CloseButton,
+        frame.Header and frame.Header.closeButton,
+        frame.Header and frame.Header.Close,
+        frame.TitleBar and frame.TitleBar.CloseButton,
+        frame.TitleBar and frame.TitleBar.closeButton,
+        frame.TitleFrame and frame.TitleFrame.CloseButton,
+    }
+    for _, c in ipairs(candidates) do
+        if IsValidATTFrame(c) then
+            return c
+        end
+    end
+
+    if frame.GetName then
+        local fname = frame:GetName()
+        if fname and fname ~= "" then
+            for _, suffix in ipairs({ "CloseButton", "closeButton", "Close", "CloseBtn" }) do
+                local named = _G[fname .. suffix]
+                if IsValidATTFrame(named) then
+                    return named
+                end
+            end
+        end
+    end
+
+    if frame.GetChildren and frame.GetWidth and frame.GetHeight then
+        local fw = frame:GetWidth() or 0
+        local fh = frame:GetHeight() or 0
+        if fw > 36 and fh > 36 then
+            for i = 1, select("#", frame:GetChildren()) do
+                local child = select(i, frame:GetChildren())
+                if IsValidATTFrame(child) and child.GetObjectType then
+                    local otype = child:GetObjectType()
+                    if otype == "Button" then
+                        local cw = child:GetWidth() or 0
+                        local ch = child:GetHeight() or 0
+                        local point, _, _, cx, cy = child:GetPoint(1)
+                        local isTopRight = (type(point) == "string" and point:find("RIGHT", 1, true) ~= nil)
+                            or (cx and cx > 0)
+                            or (cy and cy > -28)
+                        if cw > 0 and cw <= 34 and ch > 0 and ch <= 34 and isTopRight then
+                            return child
+                        end
+                    elseif otype == "Frame" then
+                        local nested = FindATTCloseButtonInTree(child, depth + 1)
+                        if nested then
+                            return nested
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+local function FindATTCloseButton(win)
+    if not win then return nil end
+    return FindATTCloseButtonInTree(win, 0)
+end
+
+local function FindATTScrollBarInTree(frame, depth)
+    if not IsValidATTFrame(frame) or depth > 3 then return nil end
+
+    local candidates = {
+        frame.ScrollBar,
+        frame.scrollBar,
+        frame.Slider,
+        frame.slider,
+        frame.ScrollFrame and frame.ScrollFrame.ScrollBar,
+        frame.ScrollFrame and frame.ScrollFrame.scrollBar,
+        frame.ScrollFrame and frame.ScrollFrame.Slider,
+    }
+    for _, sb in ipairs(candidates) do
+        if IsValidATTFrame(sb) then
+            return sb
+        end
+    end
+
+    if frame.GetChildren then
+        for i = 1, select("#", frame:GetChildren()) do
+            local child = select(i, frame:GetChildren())
+            if IsValidATTFrame(child) and child.GetObjectType then
+                local otype = child:GetObjectType()
+                if otype == "Slider" then
+                    return child
+                elseif otype == "Frame" or otype == "ScrollFrame" then
+                    local nested = FindATTScrollBarInTree(child, depth + 1)
+                    if nested then
+                        return nested
+                    end
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+local function FindATTScrollBar(win)
+    if not win then return nil end
+    return FindATTScrollBarInTree(win, 0)
+end
+
+local function HideButtonOwnTextures(btn)
+    if not btn or not btn.GetRegions then return end
+    for i = 1, select("#", btn:GetRegions()) do
+        local r = select(i, btn:GetRegions())
+        if r and r.GetObjectType and r:GetObjectType() == "Texture" and not r._almElvUIStyled then
+            pcall(r.SetAlpha, r, 0)
+            pcall(r.Hide, r)
+        end
+    end
+end
+
+local function UnpackColorTable(tbl, dr, dg, db, da)
+    if type(tbl) ~= "table" then
+        return dr, dg, db, da
+    end
+    local r = tbl[1] ~= nil and tbl[1] or tbl.r
+    local g = tbl[2] ~= nil and tbl[2] or tbl.g
+    local b = tbl[3] ~= nil and tbl[3] or tbl.b
+    local a = tbl[4] ~= nil and tbl[4] or tbl.a
+    return r or dr, g or dg, b or db, a or da
+end
+
+local function GetElvUIControlColors(E)
+    local br, bgc, bb, ba = 0.06, 0.06, 0.06, 0.90
+    local er, eg, eb, ea = 0.15, 0.15, 0.15, 1.0
+    if E then
+        if E.media then
+            br, bgc, bb, ba = UnpackColorTable(E.media.backdropcolor, br, bgc, bb, ba)
+            er, eg, eb, ea = UnpackColorTable(E.media.bordercolor, er, eg, eb, ea)
+        end
+        if E.db and E.db.general then
+            br, bgc, bb, ba = UnpackColorTable(E.db.general.backdropcolor, br, bgc, bb, ba)
+            er, eg, eb, ea = UnpackColorTable(E.db.general.bordercolor, er, eg, eb, ea)
+        end
+    end
+    return br, bgc, bb, ba, er, eg, eb, ea
+end
+
+local function ApplyElvUIXTexturesToButton(btn, E, S)
+    if not btn then return end
+    HideButtonOwnTextures(btn)
+    if btn.SetNormalTexture then pcall(btn.SetNormalTexture, btn, "") end
+    if btn.SetPushedTexture then pcall(btn.SetPushedTexture, btn, "") end
+    if btn.SetDisabledTexture then pcall(btn.SetDisabledTexture, btn, "") end
+    if btn.SetHighlightTexture then pcall(btn.SetHighlightTexture, btn, "") end
+
+    if btn.Show then pcall(btn.Show, btn) end
+    if btn.SetAlpha then pcall(btn.SetAlpha, btn, 1) end
+
+    local parentFrame = btn.GetParent and btn:GetParent()
+    if parentFrame and parentFrame.GetFrameLevel and btn.SetFrameLevel then
+        pcall(btn.SetFrameLevel, btn, (parentFrame:GetFrameLevel() or 1) + 30)
+    end
+
+    if btn._almXBg then
+        pcall(btn._almXBg.SetColorTexture, btn._almXBg, 0, 0, 0, 0)
+        pcall(btn._almXBg.SetAlpha, btn._almXBg, 0)
+        pcall(btn._almXBg.Hide, btn._almXBg)
+    end
+
+    for _, btex in ipairs({ btn._almXBorderTop, btn._almXBorderBot, btn._almXBorderLeft, btn._almXBorderRight }) do
+        if btex then
+            pcall(btex.SetAlpha, btex, 0)
+            pcall(btex.Hide, btex)
+        end
+    end
+
+    if btn.CreateTexture and not btn._almXBar1 then
+        local b1 = btn:CreateTexture(nil, "OVERLAY")
+        b1._almElvUIStyled = true
+        if b1.SetDrawLayer then pcall(b1.SetDrawLayer, b1, "OVERLAY", 7) end
+        b1:SetSize(12, 2.2)
+        b1:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        b1:SetColorTexture(1, 1, 1, 1)
+        if b1.SetRotation then pcall(b1.SetRotation, b1, math.pi * 0.25) end
+        btn._almXBar1 = b1
+
+        local b2 = btn:CreateTexture(nil, "OVERLAY")
+        b2._almElvUIStyled = true
+        if b2.SetDrawLayer then pcall(b2.SetDrawLayer, b2, "OVERLAY", 7) end
+        b2:SetSize(12, 2.2)
+        b2:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        b2:SetColorTexture(1, 1, 1, 1)
+        if b2.SetRotation then pcall(b2.SetRotation, b2, -math.pi * 0.25) end
+        btn._almXBar2 = b2
+    elseif btn._almXBar1 and btn._almXBar2 then
+        pcall(btn._almXBar1.SetColorTexture, btn._almXBar1, 1, 1, 1, 1)
+        pcall(btn._almXBar1.Show, btn._almXBar1)
+        pcall(btn._almXBar2.SetColorTexture, btn._almXBar2, 1, 1, 1, 1)
+        pcall(btn._almXBar2.Show, btn._almXBar2)
+    end
+
+    if not btn._almXHoverHooked and btn.HookScript then
+        btn._almXHoverHooked = true
+        pcall(btn.HookScript, btn, "OnEnter", function(self)
+            if self._almXBar1 then pcall(self._almXBar1.SetColorTexture, self._almXBar1, 0, 0.702, 1, 1) end
+            if self._almXBar2 then pcall(self._almXBar2.SetColorTexture, self._almXBar2, 0, 0.702, 1, 1) end
+        end)
+        pcall(btn.HookScript, btn, "OnLeave", function(self)
+            if self._almXBar1 then pcall(self._almXBar1.SetColorTexture, self._almXBar1, 1, 1, 1, 1) end
+            if self._almXBar2 then pcall(self._almXBar2.SetColorTexture, self._almXBar2, 1, 1, 1, 1) end
+        end)
+    end
+end
+
+local function EnsureATTTopRightCloseX(win, E, S)
+    if not IsValidATTFrame(win) then return nil end
+    local btn = FindATTCloseButton(win)
+    if not btn then
+        if not win._almTopCloseBtn then
+            local b = CreateFrame("Button", nil, win)
+            b:SetSize(18, 18)
+            b:SetPoint("TOPRIGHT", win, "TOPRIGHT", -3, -3)
+            b:SetFrameLevel((win:GetFrameLevel() or 1) + 30)
+            b:EnableMouse(true)
+            b:SetScript("OnClick", function()
+                if win.Hide then pcall(win.Hide, win) end
+            end)
+            win._almTopCloseBtn = b
+        else
+            pcall(win._almTopCloseBtn.ClearAllPoints, win._almTopCloseBtn)
+            pcall(win._almTopCloseBtn.SetPoint, win._almTopCloseBtn, "TOPRIGHT", win, "TOPRIGHT", -3, -3)
+            pcall(win._almTopCloseBtn.SetFrameLevel, win._almTopCloseBtn, (win:GetFrameLevel() or 1) + 30)
+        end
+        btn = win._almTopCloseBtn
+    end
+    ApplyElvUIXTexturesToButton(btn, E, S)
+    return btn
+end
+
+local function StyleATTCloseButtonElvUI(win, E, S)
+    local btn = EnsureATTTopRightCloseX(win, E, S)
+    if not btn then return end
+
+    if not btn._almXShowHooked and btn.HookScript then
+        btn._almXShowHooked = true
+        pcall(btn.HookScript, btn, "OnShow", function(self)
+            if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+            local curE, curS = GetElvUISkins()
+            if curE and curS then
+                ApplyElvUIXTexturesToButton(self, curE, curS)
+            end
+        end)
+    end
+    btn._almCloseElvUISkinned = true
+end
+
+local function StyleATTScrollBarElvUI(win, S)
+    if not win or not S or not S.HandleScrollBar then return end
+    local sb = FindATTScrollBar(win)
+    if not IsValidATTFrame(sb) or sb._almElvScrollSkinned then return end
+    sb._almElvScrollSkinned = true
+    pcall(S.HandleScrollBar, S, sb)
+end
+
+local function HideBottomRightCornerTextures(frame, depth)
+    if not IsValidATTFrame(frame) or depth > 3 then return end
+    if frame.GetRegions and frame.GetWidth and frame.GetHeight then
+        local fw = frame:GetWidth() or 0
+        local fh = frame:GetHeight() or 0
+        for i = 1, select("#", frame:GetRegions()) do
+            local r = select(i, frame:GetRegions())
+            if r and r.GetObjectType and r:GetObjectType() == "Texture" and not r._almElvSizerTex then
+                local rw = r.GetWidth and (r:GetWidth() or 0) or 0
+                local rh = r.GetHeight and (r:GetHeight() or 0) or 0
+                local point, _, _, cx, cy = r.GetPoint and r:GetPoint(1)
+                local nearBottomRight = (type(point) == "string" and point:find("BOTTOMRIGHT", 1, true) ~= nil)
+                    or (cx and cy and fw > 40 and fh > 40 and cx > (fw * 0.65) and cy < -(fh * 0.65))
+                if nearBottomRight and rw <= 32 and rh <= 32 then
+                    pcall(r.SetAlpha, r, 0)
+                    pcall(r.Hide, r)
+                end
+            end
+        end
+    end
+    if frame.GetChildren then
+        for i = 1, select("#", frame:GetChildren()) do
+            local child = select(i, frame:GetChildren())
+            if IsValidATTFrame(child) and child.GetObjectType and child:GetObjectType() == "Frame" then
+                HideBottomRightCornerTextures(child, depth + 1)
+            end
+        end
+    end
+end
+
+local function ApplyElvUIStyleToResizeHandle(handle, E, S)
+    if not handle or not IsValidATTFrame(handle) then return end
+
+    if handle.GetRegions then
+        for i = 1, select("#", handle:GetRegions()) do
+            local r = select(i, handle:GetRegions())
+            if r and r.GetObjectType and r:GetObjectType() == "Texture" and not r._almElvSizerTex then
+                pcall(r.SetAlpha, r, 0)
+                pcall(r.Hide, r)
+            end
+        end
+    end
+
+    if handle.SetNormalTexture then pcall(handle.SetNormalTexture, handle, "") end
+    if handle.SetPushedTexture then pcall(handle.SetPushedTexture, handle, "") end
+    if handle.SetDisabledTexture then pcall(handle.SetDisabledTexture, handle, "") end
+    if handle.SetHighlightTexture then pcall(handle.SetHighlightTexture, handle, "") end
+
+    if handle.Show then pcall(handle.Show, handle) end
+    if handle.SetAlpha then pcall(handle.SetAlpha, handle, 1) end
+
+    local parentFrame = handle.GetParent and handle:GetParent()
+    if parentFrame and parentFrame.GetFrameLevel and handle.SetFrameLevel then
+        pcall(handle.SetFrameLevel, handle, (parentFrame:GetFrameLevel() or 1) + 35)
+    end
+
+    if handle._almElvSizerBg then
+        pcall(handle._almElvSizerBg.SetColorTexture, handle._almElvSizerBg, 0, 0, 0, 0)
+        pcall(handle._almElvSizerBg.SetAlpha, handle._almElvSizerBg, 0)
+        pcall(handle._almElvSizerBg.Hide, handle._almElvSizerBg)
+    end
+
+    for _, btex in ipairs({ handle._almSizerBorderTop, handle._almSizerBorderBot, handle._almSizerBorderLeft, handle._almSizerBorderRight }) do
+        if btex then
+            pcall(btex.SetAlpha, btex, 0)
+            pcall(btex.Hide, btex)
+        end
+    end
+
+    if handle.CreateTexture and not handle._almSizerBar1 then
+        local b1 = handle:CreateTexture(nil, "OVERLAY")
+        b1._almElvSizerTex = true
+        if b1.SetDrawLayer then pcall(b1.SetDrawLayer, b1, "OVERLAY", 7) end
+        b1:SetSize(9, 2)
+        b1:SetPoint("BOTTOMRIGHT", handle, "BOTTOMRIGHT", -3, 3)
+        b1:SetColorTexture(1, 1, 1, 1)
+        handle._almSizerBar1 = b1
+
+        local b2 = handle:CreateTexture(nil, "OVERLAY")
+        b2._almElvSizerTex = true
+        if b2.SetDrawLayer then pcall(b2.SetDrawLayer, b2, "OVERLAY", 7) end
+        b2:SetSize(6, 2)
+        b2:SetPoint("BOTTOMRIGHT", handle, "BOTTOMRIGHT", -3, 7)
+        b2:SetColorTexture(1, 1, 1, 1)
+        handle._almSizerBar2 = b2
+
+        local b3 = handle:CreateTexture(nil, "OVERLAY")
+        b3._almElvSizerTex = true
+        if b3.SetDrawLayer then pcall(b3.SetDrawLayer, b3, "OVERLAY", 7) end
+        b3:SetSize(3, 2)
+        b3:SetPoint("BOTTOMRIGHT", handle, "BOTTOMRIGHT", -3, 11)
+        b3:SetColorTexture(1, 1, 1, 1)
+        handle._almSizerBar3 = b3
+    elseif handle._almSizerBar1 and handle._almSizerBar2 then
+        pcall(handle._almSizerBar1.Show, handle._almSizerBar1)
+        pcall(handle._almSizerBar1.SetAlpha, handle._almSizerBar1, 1)
+        pcall(handle._almSizerBar2.Show, handle._almSizerBar2)
+        pcall(handle._almSizerBar2.SetAlpha, handle._almSizerBar2, 1)
+        if handle._almSizerBar3 then
+            pcall(handle._almSizerBar3.Show, handle._almSizerBar3)
+            pcall(handle._almSizerBar3.SetAlpha, handle._almSizerBar3, 1)
+        end
+    end
+
+    if not handle._almSizerHoverHooked and handle.HookScript then
+        handle._almSizerHoverHooked = true
+        pcall(handle.HookScript, handle, "OnEnter", function(self)
+            if self._almSizerBar1 then pcall(self._almSizerBar1.SetColorTexture, self._almSizerBar1, 0, 0.702, 1, 1) end
+            if self._almSizerBar2 then pcall(self._almSizerBar2.SetColorTexture, self._almSizerBar2, 0, 0.702, 1, 1) end
+            if self._almSizerBar3 then pcall(self._almSizerBar3.SetColorTexture, self._almSizerBar3, 0, 0.702, 1, 1) end
+        end)
+        pcall(handle.HookScript, handle, "OnLeave", function(self)
+            if self._almSizerBar1 then pcall(self._almSizerBar1.SetColorTexture, self._almSizerBar1, 1, 1, 1, 1) end
+            if self._almSizerBar2 then pcall(self._almSizerBar2.SetColorTexture, self._almSizerBar2, 1, 1, 1, 1) end
+            if self._almSizerBar3 then pcall(self._almSizerBar3.SetColorTexture, self._almSizerBar3, 1, 1, 1, 1) end
+        end)
+    end
+
+    if not handle._almSizerShowHooked and handle.HookScript then
+        handle._almSizerShowHooked = true
+        pcall(handle.HookScript, handle, "OnShow", function(self)
+            if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+            local curE, curS = GetElvUISkins()
+            if curE then
+                ApplyElvUIStyleToResizeHandle(self, curE, curS)
+            end
+        end)
+    end
+
+    handle._almElvSizerSkinned = true
+end
+
+local function EnsureATTResizeGrip(win, E, S)
+    if not IsValidATTFrame(win) then return nil end
+    if win._almResizeGrip then
+        pcall(win._almResizeGrip.ClearAllPoints, win._almResizeGrip)
+        pcall(win._almResizeGrip.SetPoint, win._almResizeGrip, "BOTTOMRIGHT", win, "BOTTOMRIGHT", -2, 2)
+        pcall(win._almResizeGrip.SetFrameLevel, win._almResizeGrip, (win:GetFrameLevel() or 1) + 35)
+        return win._almResizeGrip
+    end
+
+    local grip = CreateFrame("Button", nil, win)
+    grip:SetSize(18, 18)
+    grip:SetPoint("BOTTOMRIGHT", win, "BOTTOMRIGHT", -2, 2)
+    grip:SetFrameLevel((win:GetFrameLevel() or 1) + 35)
+    grip:EnableMouse(true)
+
+    local dragging = false
+    local startX, startY, startW, startH, startScale
+
+    grip:SetScript("OnMouseDown", function(self, mouseBtn)
+        if mouseBtn ~= "LeftButton" then return end
+        dragging = true
+        local cx, cy = GetCursorPosition()
+        startX, startY = cx or 0, cy or 0
+        startW = (win.GetWidth and win:GetWidth()) or 300
+        startH = (win.GetHeight and win:GetHeight()) or 300
+        startScale = (win.GetEffectiveScale and win:GetEffectiveScale()) or 1
+        if startScale <= 0 then startScale = 1 end
+
+        if win.SetResizable then
+            pcall(win.SetResizable, win, true)
+        end
+        if win.StartSizing and (not win.IsResizable or win:IsResizable()) then
+            pcall(win.StartSizing, win, "BOTTOMRIGHT")
+        end
+
+        self:SetScript("OnUpdate", function()
+            if not dragging then return end
+            local curX, curY = GetCursorPosition()
+            local dx = ((curX or startX) - startX) / startScale
+            local dy = (startY - (curY or startY)) / startScale
+            local newW = math.max(200, startW + dx)
+            local newH = math.max(140, startH + dy)
+            if win.SetSize then
+                pcall(win.SetSize, win, newW, newH)
+            end
+        end)
+    end)
+
+    grip:SetScript("OnMouseUp", function(self)
+        if not dragging then return end
+        dragging = false
+        self:SetScript("OnUpdate", nil)
+        if win.StopMovingOrSizing then
+            pcall(win.StopMovingOrSizing, win)
+        end
+    end)
+
+    win._almResizeGrip = grip
+    return grip
+end
+
+local function StyleATTResizeHandleElvUI(win, E, S)
+    local handle = EnsureATTResizeGrip(win, E, S)
+    if handle then
+        ApplyElvUIStyleToResizeHandle(handle, E, S)
+    end
+    HideBottomRightCornerTextures(win, 0)
+end
+
+local function StyleSingleATTWindowElvUI(win, E, S)
+    if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+    if not IsValidATTFrame(win) then return end
+
+    if win._almFullSkinned then
+        if win._almTopCloseBtn then
+            ApplyElvUIXTexturesToButton(win._almTopCloseBtn, E, S)
+        end
+        if win._almResizeGrip then
+            ApplyElvUIStyleToResizeHandle(win._almResizeGrip, E, S)
+        end
+        return
+    end
+
+    StyleATTCloseButtonElvUI(win, E, S)
+    StyleATTScrollBarElvUI(win, S)
+    StyleATTResizeHandleElvUI(win, E, S)
+    win._almFullSkinned = true
+
+    if not win._almWinShowHooked and win.HookScript then
+        win._almWinShowHooked = true
+        pcall(win.HookScript, win, "OnShow", function(self)
+            if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+            local curE, curS = GetElvUISkins()
+            if curE and curS then
+                StyleATTCloseButtonElvUI(self, curE, curS)
+                StyleATTScrollBarElvUI(self, curS)
+                StyleATTResizeHandleElvUI(self, curE, curS)
+            end
+        end)
+    end
+
+    attSeenFrames[win] = true
+end
+
+local function ExtractWindowFromEntry(entry)
+    if IsValidATTFrame(entry) then
+        return entry
+    end
+    if type(entry) == "table" then
+        local f = rawget(entry, "frame") or rawget(entry, "window") or rawget(entry, "Window")
+        if IsValidATTFrame(f) then
+            return f
+        end
+    end
+    return nil
+end
+
+local function ScanATTWindowsOnce()
+    if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return true end
+    if not IsAllTheThingsAvailable() or not _G.AllTheThings then
+        return false
+    end
+
+    local E, S = GetElvUISkins()
+    if not E or not S then
+        return false
+    end
+
+    local att = _G.AllTheThings
+    local cols = {
+        att.Windows,
+        att.windows,
+        att.OpenWindows,
+        att.openWindows,
+        att.ChildWindows,
+        att.childWindows,
+    }
+    for _, tbl in ipairs(cols) do
+        if type(tbl) == "table" then
+            for _, entry in pairs(tbl) do
+                local win = ExtractWindowFromEntry(entry)
+                if win then
+                    StyleSingleATTWindowElvUI(win, E, S)
+                end
+            end
+        end
+    end
+    return true
+end
+
+local attWindowHooksInstalled = false
+
+local function HookATTNewWindowCreation()
+    if attWindowHooksInstalled or not hooksecurefunc or not _G.AllTheThings then return end
+    local att = _G.AllTheThings
+    local fnNames = { "CreateWindow", "GetWindow", "OpenWindow", "NewWindow" }
+    local hookedAny = false
+    for _, fnName in ipairs(fnNames) do
+        if type(att[fnName]) == "function" then
+            hookedAny = true
+            pcall(hooksecurefunc, att, fnName, function(_, arg1, arg2)
+                if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+                if C_Timer and C_Timer.After then
+                    C_Timer.After(0.05, function()
+                        ScanATTWindowsOnce()
+                        for _, candidate in ipairs({ arg1, arg2 }) do
+                            local win = ExtractWindowFromEntry(candidate)
+                            if win then
+                                local E, S = GetElvUISkins()
+                                if E and S then
+                                    StyleSingleATTWindowElvUI(win, E, S)
+                                end
+                            end
+                        end
+                    end)
+                else
+                    ScanATTWindowsOnce()
+                end
+            end)
+        end
+    end
+    if hookedAny then
+        attWindowHooksInstalled = true
+    end
+end
+
+local function HookAllTheThingsSkin()
+    if not ELVUI_ALM or not ELVUI_ALM.skinAllTheThings then return end
+    HookATTNewWindowCreation()
+    if attScanDone then
+        ScanATTWindowsOnce()
+        return
+    end
+    if C_Timer and C_Timer.After then
+        C_Timer.After(1.0, function()
+            HookATTNewWindowCreation()
+            if ScanATTWindowsOnce() then
+                attScanDone = true
+            end
+        end)
+    else
+        if ScanATTWindowsOnce() then
+            attScanDone = true
+        end
+    end
+end
+
 local function OpenElvUIOptions()
     if _G.ElvUI then
         local E = unpack(_G.ElvUI)
@@ -852,10 +1688,13 @@ local function TrackInstanceEntry()
 
     local now = GetInstanceEntryTimestamp()
     local entries = PruneInstanceEntries(now)
+    local lastEntry = entries[#entries]
     entries[#entries + 1] = { enteredAt = now }
-    table.sort(entries, function(a, b)
-        return a.enteredAt < b.enteredAt
-    end)
+    if lastEntry and lastEntry.enteredAt > now then
+        table.sort(entries, function(a, b)
+            return a.enteredAt < b.enteredAt
+        end)
+    end
 end
 
 local function GetInstanceEntryInfo()
@@ -1013,7 +1852,7 @@ end)
 local YARDS_TO_METERS = 0.9144
 local YARDS_TO_INCHES = 36
 
-local pinFrame = CreateFrame("Frame", "MDT_MapPinFrame", UIParent)
+local pinFrame = CreateFrame("Frame", "ALM_MapPinFrame", UIParent)
 pinFrame:SetSize(1, 1)
 pinFrame:SetFrameStrata("MEDIUM")
 pinFrame:SetFrameLevel(150)
@@ -1038,6 +1877,9 @@ local function GetNativePinText()
 end
 
 local function GetMapPinDistanceYards()
+    if not ELVUI_ALM or not ELVUI_ALM.showPinDistance then
+        return nil
+    end
     if C_Navigation and C_Navigation.GetDistance then
         local ok, distance = pcall(C_Navigation.GetDistance)
         if ok and type(distance) == "number" and distance >= 0 and distance < 1e8 then
@@ -1119,12 +1961,14 @@ UpdatePinDistance = function()
     pinText = distanceText
 
     if not ELVUI_ALM.showPinDistance then
-        if distanceText.Hide then
+        if not distanceText._almHidden and distanceText.Hide then
             pcall(distanceText.Hide, distanceText)
+            distanceText._almHidden = true
         end
         lastDisplayedString = ""
         return false
     end
+    distanceText._almHidden = false
 
     ApplyNativePinStyle(distanceText)
 
@@ -1209,7 +2053,7 @@ local pinOnUpdateActive = false
 
 local function PinFrame_OnUpdate(_, elapsed)
     pinTicker = pinTicker + elapsed
-    if pinTicker >= 0.5 then
+    if pinTicker >= 0.75 then
         pinTicker = 0
         RefreshPinDistance()
     end
@@ -1244,15 +2088,25 @@ local function PopupRequiresTypedWord(popup)
     return true
 end
 
-local function ApplyWoWFontToDeleteButton(btn)
+local function ApplyDeleteButtonFont(btn, popup)
     if not btn then return end
     local fs = btn:GetFontString()
-    if fs then
+    if not fs then return end
+
+    local popupText = popup and (popup.text or (popup.GetName and _G[popup:GetName() .. "Text"]))
+    local fontPath, fontSize
+    if popupText and popupText.GetFont then
+        fontPath, fontSize = popupText:GetFont()
+    end
+
+    if type(fontPath) == "string" and fontPath ~= "" then
+        fs:SetFont(fontPath, math.max(12, fontSize or 12), "OUTLINE")
+    else
         ApplyWoWFont(fs, 12, "OUTLINE")
     end
 end
 
-local function SetDeleteButtonColor(btn, isConfirmed)
+local function SetDeleteButtonColor(btn, isConfirmed, popup)
     if not btn then return end
     local reqWord = GetRequiredDeleteWord()
     local fs = btn:GetFontString()
@@ -1261,6 +2115,7 @@ local function SetDeleteButtonColor(btn, isConfirmed)
     else
         SafeSetText(fs, "|cffff3838" .. reqWord .. "|r", 12, "OUTLINE")
     end
+    ApplyDeleteButtonFont(btn, popup)
     if btn.SetBackdropBorderColor then
         if _G.ElvUI then
             local E = unpack(_G.ElvUI)
@@ -1286,8 +2141,8 @@ local function FillDeleteBox(popup)
     if button1 then
         button1:Enable()
     end
-    if popup._mdtDeleteBtn then
-        SetDeleteButtonColor(popup._mdtDeleteBtn, true)
+    if popup._almDeleteBtn then
+        SetDeleteButtonColor(popup._almDeleteBtn, true, popup)
     end
 end
 
@@ -1317,44 +2172,50 @@ local function PositionDeleteLayout(popup, btn, editBox)
     end
 end
 
-local MDT_DELETE_POPUP_WIDTH = 360
+local ALM_DELETE_POPUP_WIDTH = 390
 
 local function KeepDeletePopupCompact(popup)
     if not popup or not popup.GetWidth or not popup.SetWidth then return end
 
     local currentWidth = popup:GetWidth()
-    if type(currentWidth) ~= "number" or currentWidth <= MDT_DELETE_POPUP_WIDTH then
+    if type(currentWidth) ~= "number" or currentWidth <= ALM_DELETE_POPUP_WIDTH then
         return
     end
     local previousMax = tonumber(popup.maxWidthSoFar) or 0
     popup.maxWidthSoFar = math.max(previousMax, currentWidth)
-    popup:SetWidth(MDT_DELETE_POPUP_WIDTH)
+    popup:SetWidth(ALM_DELETE_POPUP_WIDTH)
 
     local text = popup.text or (popup.GetName and _G[popup:GetName() .. "Text"])
     if text and text.SetWordWrap then
         text:SetWordWrap(true)
+        local icon = popup.icon or (popup.GetName and _G[popup:GetName() .. "Icon"])
+        if icon then
+            text:ClearAllPoints()
+            text:SetPoint("TOPLEFT", popup, "TOPLEFT", 78, -16)
+            text:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -32, -16)
+        end
     end
     if type(StaticPopup_Resize) == "function" and popup.which then
         pcall(StaticPopup_Resize, popup, popup.which)
     end
 end
 
-local function SetupWindToolsDelete(popup)
+local function SetupQuickDelete(popup)
     if not popup then return end
 
     local editBox = popup.editBox or (popup.GetName and _G[popup:GetName() .. "EditBox"])
 
     if not ELVUI_ALM.quickDelete or not PopupRequiresTypedWord(popup) then
-        if popup._mdtDeleteBtn then
-            popup._mdtDeleteBtn:Hide()
+        if popup._almDeleteBtn then
+            popup._almDeleteBtn:Hide()
         end
         return
     end
 
     local reqWord = GetRequiredDeleteWord()
 
-    if not popup._mdtDeleteBtn and editBox then
-        local btn = CreateFrame("Button", popup:GetName() .. "_MDTWindDeleteBtn", popup, "UIPanelButtonTemplate")
+    if not popup._almDeleteBtn and editBox then
+        local btn = CreateFrame("Button", popup:GetName() .. "_ALMQuickDeleteBtn", popup, "UIPanelButtonTemplate")
         btn:SetSize(130, 22)
         SkinButtonElvUI(btn)
 
@@ -1365,23 +2226,23 @@ local function SetupWindToolsDelete(popup)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             SkinTooltipElvUI(GameTooltip)
             GameTooltip:AddLine(L("deleteTooltipTitle"), 1, 0.82, 0)
-            GameTooltip:AddLine(L("deleteTooltipDesc"):format(GetRequiredDeleteWord()), 0.9, 0.9, 0.9, true)
+            GameTooltip:AddLine(L("deleteTooltipDesc"):format(reqWord), 0.9, 0.9, 0.9, true)
             GameTooltip:Show()
         end)
         btn:SetScript("OnLeave", function()
             GameTooltip:Hide()
         end)
-        popup._mdtDeleteBtn = btn
+        popup._almDeleteBtn = btn
     end
 
-    if popup._mdtDeleteBtn then
-        SkinButtonElvUI(popup._mdtDeleteBtn)
-        ApplyWoWFontToDeleteButton(popup._mdtDeleteBtn)
+    if popup._almDeleteBtn then
+        SkinButtonElvUI(popup._almDeleteBtn)
+        ApplyDeleteButtonFont(popup._almDeleteBtn, popup)
         local currentTxt = strtrim((editBox and editBox:GetText()) or "")
         local alreadyTyped = (strupper(currentTxt) == strupper(reqWord))
-        SetDeleteButtonColor(popup._mdtDeleteBtn, alreadyTyped)
-        popup._mdtDeleteBtn:Show()
-        PositionDeleteLayout(popup, popup._mdtDeleteBtn, editBox)
+        SetDeleteButtonColor(popup._almDeleteBtn, alreadyTyped, popup)
+        popup._almDeleteBtn:Show()
+        PositionDeleteLayout(popup, popup._almDeleteBtn, editBox)
         KeepDeletePopupCompact(popup)
     end
 end
@@ -1389,12 +2250,16 @@ end
 local function RefreshAllPopups()
     if not StaticPopup_ForEachShownDialog then return end
     StaticPopup_ForEachShownDialog(function(popup)
-        SetupWindToolsDelete(popup)
+        SetupQuickDelete(popup)
     end)
 end
 
 if hooksecurefunc and _G.StaticPopup_Show then
-    hooksecurefunc("StaticPopup_Show", function()
+    hooksecurefunc("StaticPopup_Show", function(which)
+        if not ELVUI_ALM or not ELVUI_ALM.quickDelete then return end
+        if which ~= "DELETE_GOOD_ITEM" and which ~= "DELETE_QUEST_ITEM" and which ~= "DELETE_GOOD_QUEST_ITEM" then
+            return
+        end
         C_Timer.After(0, RefreshAllPopups)
     end)
 end
@@ -1430,6 +2295,148 @@ local function SetCustomColor(diffID, r, g, b)
 end
 
 local elvuiPluginRegistered = false
+
+local function StripTitleFromActiveTooltip(titleText)
+    local E = _G.ElvUI and unpack(_G.ElvUI)
+    local ACD_Elv = _G.LibStub and _G.LibStub("AceConfigDialog-3.0-ElvUI", true)
+    local ACD = _G.LibStub and _G.LibStub("AceConfigDialog-3.0", true)
+    local targets = {
+        _G.ElvUIConfigTooltip,
+        ACD_Elv and ACD_Elv.tooltip,
+        ACD and ACD.tooltip,
+        E and E.Libs and E.Libs.AceConfigDialog and E.Libs.AceConfigDialog.tooltip,
+        E and E.ConfigTooltip,
+        _G.GameTooltip,
+    }
+    local seen = {}
+    for _, tt in pairs(targets) do
+        if tt and not seen[tt] then
+            seen[tt] = true
+            local ttName = tt.GetName and tt:GetName()
+            local left1 = ttName and _G[ttName .. "TextLeft1"] or nil
+            if left1 and left1.GetText and left1:GetText() == titleText then
+                local numLines = tt.NumLines and tt:NumLines() or 0
+                if numLines > 1 then
+                    local kept = {}
+                    for i = 2, numLines do
+                        local l = _G[ttName .. "TextLeft" .. i]
+                        local r = _G[ttName .. "TextRight" .. i]
+                        local lt = l and l:GetText()
+                        local rt = r and r:GetText()
+                        if lt and lt ~= "" then
+                            local lr, lg, lb = l:GetTextColor()
+                            kept[#kept + 1] = {
+                                left = lt,
+                                lr = lr or 1, lg = lg or 1, lb = lb or 1,
+                                right = (rt and rt ~= "") and rt or nil,
+                            }
+                        end
+                    end
+                    if #kept > 0 then
+                        tt:ClearLines()
+                        for _, row in ipairs(kept) do
+                            if row.right then
+                                tt:AddDoubleLine(row.left, row.right, row.lr, row.lg, row.lb, 1, 1, 1)
+                            else
+                                tt:AddLine(row.left, row.lr, row.lg, row.lb, true)
+                            end
+                        end
+                        tt:Show()
+                    end
+                end
+            end
+        end
+    end
+end
+
+local hookedTooltips = {}
+local cachedRSFullName = nil
+local cachedRSBaseName = nil
+local cachedATTFullName = nil
+local cachedATTBaseName = nil
+
+local function RefreshRareScannerTitleCache()
+    local lang = (ELVUI_ALM and ELVUI_ALM.language) or "en"
+    local t = LOCALES[lang] or LOCALES.en
+    local baseRS = t.skinRareScannerButton or LOCALES.en.skinRareScannerButton
+    cachedRSBaseName = baseRS
+    cachedRSFullName = baseRS .. " |cff00b3ff[?]|r"
+    local baseATT = t.skinAllTheThings or LOCALES.en.skinAllTheThings
+    cachedATTBaseName = baseATT
+    cachedATTFullName = baseATT .. " |cff00b3ff[?]|r"
+end
+
+local function HookTooltipSuppressTitle(tt)
+    if not tt or hookedTooltips[tt] or type(tt.SetText) ~= "function" then return end
+    hookedTooltips[tt] = true
+    if not cachedRSBaseName then
+        RefreshRareScannerTitleCache()
+    end
+    local origSetText = tt.SetText
+    tt.SetText = function(self, txt, ...)
+        if txt and (txt == cachedRSFullName or txt == cachedRSBaseName or txt == cachedATTFullName or txt == cachedATTBaseName) then
+            return
+        end
+        return origSetText(self, txt, ...)
+    end
+end
+
+local function InstallRareScannerTooltipHooks()
+    RefreshRareScannerTitleCache()
+    local E = _G.ElvUI and unpack(_G.ElvUI)
+    local ACD_Elv = _G.LibStub and _G.LibStub("AceConfigDialog-3.0-ElvUI", true)
+    local ACD = _G.LibStub and _G.LibStub("AceConfigDialog-3.0", true)
+    local targets = {
+        _G.ElvUIConfigTooltip,
+        ACD_Elv and ACD_Elv.tooltip,
+        ACD and ACD.tooltip,
+        E and E.Libs and E.Libs.AceConfigDialog and E.Libs.AceConfigDialog.tooltip,
+        E and E.ConfigTooltip,
+        _G.GameTooltip,
+    }
+    for _, tt in pairs(targets) do
+        HookTooltipSuppressTitle(tt)
+    end
+end
+
+local function PromptReloadForSkins()
+    local isPL = (ELVUI_ALM and ELVUI_ALM.language == "pl")
+    local reloadText = isPL
+        and "Zmiana stylu wymaga przeładowania interfejsu (/reload). Przeładować teraz?"
+        or "Changing a skin requires reloading the UI (/reload). Reload now?"
+    local yesLabel = isPL and "Przeładuj" or "Reload"
+    local noLabel = isPL and "Później" or "Later"
+
+    if StaticPopupDialogs then
+        local dialog = StaticPopupDialogs["ELVUI_ALM_RELOAD_UI"]
+        if not dialog then
+            dialog = {
+                OnAccept = function()
+                    if ReloadUI then
+                        ReloadUI()
+                    end
+                end,
+                timeout = 0,
+                whileDead = 1,
+                hideOnEscape = 1,
+                preferredIndex = 3,
+            }
+            StaticPopupDialogs["ELVUI_ALM_RELOAD_UI"] = dialog
+        end
+        dialog.text = reloadText
+        dialog.button1 = yesLabel
+        dialog.button2 = noLabel
+
+        if StaticPopup_Show then
+            StaticPopup_Show("ELVUI_ALM_RELOAD_UI")
+            return
+        end
+    end
+
+    if ReloadUI then
+        ReloadUI()
+    end
+end
 
 local function BuildOptionsTable()
     local diffArgs = {
@@ -1697,9 +2704,43 @@ local function BuildOptionsTable()
                         set = function(_, val)
                             EnsureDB()
                             ELVUI_ALM.skinVehicleExitButton = not not val
-                            if val then
-                                HookVehicleExitButtonSkin()
-                            end
+                            PromptReloadForSkins()
+                        end,
+                    },
+                    skinRareScannerButton = {
+                        order = 2,
+                        type = "toggle",
+                        width = "full",
+                        name = L("skinRareScannerButton") .. " |cff00b3ff[?]|r",
+                        desc = function()
+                            InstallRareScannerTooltipHooks()
+                            local titleText = L("skinRareScannerButton") .. " |cff00b3ff[?]|r"
+                            StripTitleFromActiveTooltip(titleText)
+                            return L("requiresRareScanner")
+                        end,
+                        get = function() EnsureDB(); return ELVUI_ALM.skinRareScannerButton == true end,
+                        set = function(_, val)
+                            EnsureDB()
+                            ELVUI_ALM.skinRareScannerButton = not not val
+                            PromptReloadForSkins()
+                        end,
+                    },
+                    skinAllTheThings = {
+                        order = 3,
+                        type = "toggle",
+                        width = "full",
+                        name = L("skinAllTheThings") .. " |cff00b3ff[?]|r",
+                        desc = function()
+                            InstallRareScannerTooltipHooks()
+                            local titleText = L("skinAllTheThings") .. " |cff00b3ff[?]|r"
+                            StripTitleFromActiveTooltip(titleText)
+                            return L("requiresAllTheThings")
+                        end,
+                        get = function() EnsureDB(); return ELVUI_ALM.skinAllTheThings ~= false end,
+                        set = function(_, val)
+                            EnsureDB()
+                            ELVUI_ALM.skinAllTheThings = not not val
+                            PromptReloadForSkins()
                         end,
                     },
                 },
@@ -1709,10 +2750,21 @@ local function BuildOptionsTable()
                 type = "group",
                 name = L("tabLanguage"),
                 args = {
-                    language = {
+                    languageHeader = {
                         order = 1,
+                        type = "header",
+                        name = L("languageHeader"),
+                    },
+                    spacerAfterLanguageHeader = {
+                        order = 2,
+                        type = "description",
+                        width = "full",
+                        name = "\n\n",
+                    },
+                    language = {
+                        order = 3,
                         type = "select",
-                        name = L("languageLabel"),
+                        name = "",
                         values = {
                             en = "English",
                             pl = "Polski",
@@ -1724,6 +2776,8 @@ local function BuildOptionsTable()
                         set = function(_, val)
                             EnsureDB()
                             ELVUI_ALM.language = (val == "pl") and "pl" or "en"
+                            SyncActiveLocale()
+                            RefreshRareScannerTitleCache()
                             lastDisplayedString = ""
                             UpdateTag()
                             RefreshPinDistance()
@@ -1738,6 +2792,45 @@ local function BuildOptionsTable()
                                 end
                             end
                         end,
+                    },
+                    spacerAfterLanguage = {
+                        order = 4,
+                        type = "description",
+                        width = "full",
+                        name = "\n\n",
+                    },
+                    githubHeader = {
+                        order = 5,
+                        type = "header",
+                        name = L("githubHeader"),
+                    },
+                    spacerAfterGithubHeader = {
+                        order = 6,
+                        type = "description",
+                        width = "full",
+                        name = "\n\n",
+                    },
+                    githubDesc = {
+                        order = 7,
+                        type = "description",
+                        width = "full",
+                        name = L("githubDesc"),
+                    },
+                    spacerAfterGithubDesc = {
+                        order = 8,
+                        type = "description",
+                        width = "full",
+                        name = "\n\n",
+                    },
+                    githubUrl = {
+                        order = 9,
+                        type = "input",
+                        width = "full",
+                        name = L("githubUrlLabel"),
+                        get = function()
+                            return "https://github.com/freqsli/ElvUI-Add-Little-More"
+                        end,
+                        set = function() end,
                     },
                 },
             },
@@ -1800,124 +2893,40 @@ initFrame:SetScript("OnEvent", function(_, event, loadedName)
         if loadedName == ADDON_NAME then
             EnsureDB()
             RegisterElvUIOptions()
+            InstallRareScannerTooltipHooks()
             UpdateTag(true)
             HookVehicleExitButtonSkin()
+            HookRareScannerDisplaySkin()
+            HookAllTheThingsSkin()
         elseif loadedName == "ElvUI" then
             RegisterElvUIOptions()
             UpdateTag(true)
             HookVehicleExitButtonSkin()
+            HookRareScannerDisplaySkin()
+            HookAllTheThingsSkin()
         elseif loadedName == "Blizzard_MainMenuBar" or loadedName == "Blizzard_ActionBar" then
             HookVehicleExitButtonSkin()
+        elseif loadedName == "RareScanner" then
+            HookRareScannerDisplaySkin()
+        elseif loadedName == "AllTheThings" then
+            HookAllTheThingsSkin()
         end
         return
     end
 
+    EnsureDB()
     RegisterElvUIOptions()
     if event == "PLAYER_LOGIN" then
+        HookRareScannerDisplaySkin()
+        HookAllTheThingsSkin()
+        UpdateTag(true)
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        if ELVUI_ALM.skinRareScannerButton then
+            HookRareScannerDisplaySkin()
+        end
+        if ELVUI_ALM.skinAllTheThings then
+            HookAllTheThingsSkin()
+        end
         UpdateTag(true)
     end
 end)
-
-SLASH_MDTPININFO1 = "/mdtpininfo"
-SlashCmdList["MDTPININFO"] = function()
-    local navFrame = (C_Navigation and C_Navigation.GetFrame) and C_Navigation.GetFrame() or nil
-    local stFrame = _G.SuperTrackedFrame
-    local hasValid = (C_Navigation and C_Navigation.HasValidScreenPosition) and C_Navigation.HasValidScreenPosition() or nil
-    local navDist = (C_Navigation and C_Navigation.GetDistance) and C_Navigation.GetDistance() or nil
-    local hasWp = (C_Map and C_Map.HasUserWaypoint) and C_Map.HasUserWaypoint() or nil
-    print("|cff00ccff[Add Little More pininfo]|r hasValid=" .. tostring(hasValid) .. " dist=" .. tostring(navDist) .. " hasWp=" .. tostring(hasWp))
-    local function dumpFrame(label, f)
-        if not f then
-            print(label .. ": nil")
-            return
-        end
-        local name = (f.GetName and f:GetName()) or "<anon>"
-        local shown = f.IsShown and f:IsShown()
-        local vis = f.IsVisible and f:IsVisible()
-        local alpha = f.GetAlpha and f:GetAlpha()
-        local effAlpha = f.GetEffectiveAlpha and f:GetEffectiveAlpha()
-        local cx, cy = f.GetCenter and f:GetCenter()
-        local numReg = f.GetNumRegions and f:GetNumRegions() or 0
-        local numCh = f.GetNumChildren and f:GetNumChildren() or 0
-        print(string.format("%s (%s): shown=%s vis=%s a=%.2f ea=%.2f c=%s,%s reg=%d ch=%d",
-            label, tostring(name), tostring(shown), tostring(vis), tonumber(alpha) or -1, tonumber(effAlpha) or -1,
-            tostring(math.floor(cx or 0)), tostring(math.floor(cy or 0)), numReg, numCh))
-        if f.GetRegions then
-            local regs = { f:GetRegions() }
-            for i, r in ipairs(regs) do
-                if r then
-                    local rType = r.GetObjectType and r:GetObjectType() or "?"
-                    local rName = r.GetName and r:GetName() or "<anon>"
-                    local rShown = r.IsShown and r:IsShown()
-                    local rAlpha = r.GetAlpha and r:GetAlpha()
-                    local atlas = (r.GetAtlas and r:GetAtlas()) or ""
-                    print(string.format("  reg[%d] %s (%s): shown=%s a=%.2f atlas=%s",
-                        i, rType, tostring(rName), tostring(rShown), tonumber(rAlpha) or -1, tostring(atlas)))
-                end
-            end
-        end
-    end
-    dumpFrame("NavFrame", navFrame)
-    dumpFrame("SuperTrackedFrame", stFrame)
-end
-
-SLASH_MDTPININFO2 = "/mdtpinstate"
-SlashCmdList["MDTPINSTATE"] = function()
-    local frame = _G.SuperTrackedFrame
-    local distanceText = frame and frame.DistanceText
-    local distance = GetMapPinDistanceYards()
-    local shown = distanceText and distanceText.IsShown and distanceText:IsShown() or false
-    local frameVisible = frame and frame.IsVisible and frame:IsVisible() or false
-    local clamped = frame and frame.isClamped or false
-    local value = distanceText and distanceText.GetText and distanceText:GetText() or ""
-    print(string.format(
-        "|cff00ccff[Add Little More state]|r enabled=%s frame=%s frameVisible=%s clamped=%s textObject=%s textShown=%s distance=%s text=%s",
-        tostring(ELVUI_ALM and ELVUI_ALM.showPinDistance),
-        tostring(frame ~= nil),
-        tostring(frameVisible),
-        tostring(clamped),
-        tostring(distanceText ~= nil),
-        tostring(shown),
-        tostring(distance),
-        tostring(value)
-    ))
-end
-
-SLASH_ALMVEHICLE1 = "/almvehicle"
-SlashCmdList["ALMVEHICLE"] = function()
-    local button = _G.MainMenuBarVehicleLeaveButton
-    local prefix = "|cff00ccff[Add Little More vehicle]|r "
-    if not button then
-        print(prefix .. "MainMenuBarVehicleLeaveButton = nil")
-        return
-    end
-
-    local normal = button:GetNormalTexture()
-    local coords = normal and { normal:GetTexCoord() } or {}
-    local possessVisible = C_ActionBar and C_ActionBar.IsPossessBarVisible and C_ActionBar.IsPossessBarVisible()
-    local bar1 = _G.ElvUI_Bar1
-    local bar1Button12 = _G.ElvUI_Bar1Button12
-
-    print(string.format(
-        "%sonTaxi=%s canExit=%s shown=%s skinned=%s hooked=%s backdrop=%s backdropShown=%s hover=%s possessBar=%s",
-        prefix,
-        tostring(UnitOnTaxi and UnitOnTaxi("player")),
-        tostring(CanExitVehicle and CanExitVehicle()),
-        tostring(button:IsShown()),
-        tostring(button._almVehicleExitSkinned),
-        tostring(button._almVehicleExitHooked),
-        tostring(button.backdrop ~= nil),
-        tostring(button.backdrop and button.backdrop:IsShown()),
-        tostring(button.hover ~= nil),
-        tostring(possessVisible)
-    ))
-    print(string.format(
-        "%snormalTexCoord(left,top)=%s,%s size=%s alpha=%s | ElvUI_Bar1 state=%s Bar1Button12 shown=%s",
-        prefix,
-        tostring(coords[1]), tostring(coords[2]),
-        tostring(button:GetWidth()),
-        tostring(button:GetAlpha()),
-        tostring(bar1 and bar1:GetAttribute("state")),
-        tostring(bar1Button12 and bar1Button12:IsShown())
-    ))
-end
