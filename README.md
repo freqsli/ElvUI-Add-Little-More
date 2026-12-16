@@ -20,7 +20,7 @@ Originally made it for myself because I don't like digging through big addons fo
 * **Map pin text distance** — shows distance with units and customizable colors below the indicator
 * **Item deletion confirmation** — no typing `DELETE`, just click the button
 * **Instance limit counter**
-* **Skin for the Vehicle / Flight exit button**
+* **Skins for:**
   
   - Vehicle / Flight exit button
   - All The Things
