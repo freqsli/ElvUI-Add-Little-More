@@ -1796,6 +1796,7 @@ badge:RegisterEvent("CHAT_MSG_SYSTEM")
 
 local function IsInstanceLimitMessage(message)
     if type(message) ~= "string" then return false end
+    if issecretvalue and issecretvalue(message) then return false end
     local expected = _G.ERR_TOO_MANY_INSTANCES
     if type(expected) == "string" and expected ~= "" and message == expected then
         return true
@@ -1827,8 +1828,9 @@ local function NotifyInstanceLimit()
     end
 end
 
-badge:SetScript("OnEvent", function(_, event, message)
+badge:SetScript("OnEvent", function(_, event, message, isReloadingUi)
     if event == "CHAT_MSG_SYSTEM" then
+        if issecretvalue and issecretvalue(message) then return end
         if IsInstanceLimitMessage(message) then
             NotifyInstanceLimit()
         end
@@ -1839,9 +1841,12 @@ badge:SetScript("OnEvent", function(_, event, message)
             UpdateTag(true)
             return
         end
+        local skipTracking = message == true or isReloadingUi == true
         C_Timer.After(0.5, function()
             if ELVUI_ALM.trackInstanceEntries == false then return end
-            TrackInstanceEntry()
+            if not skipTracking then
+                TrackInstanceEntry()
+            end
             UpdateTag(true)
         end)
         return
@@ -2893,7 +2898,6 @@ initFrame:SetScript("OnEvent", function(_, event, loadedName)
         if loadedName == ADDON_NAME then
             EnsureDB()
             RegisterElvUIOptions()
-            InstallRareScannerTooltipHooks()
             UpdateTag(true)
             HookVehicleExitButtonSkin()
             HookRareScannerDisplaySkin()
