@@ -66,7 +66,25 @@ local LOCALES = {
         deleteTooltipTitle = "Quick delete confirmation",
         deleteTooltipDesc = "Click to fill in %s and unlock the confirm button",
         resetDone = "Default settings restored.",
-        reloadRequired = "Type /reload to restore the default Blizzard difficulty indicator.",
+        tabProfiles = "Profiles",
+        testButton = "Test",
+        testDifficulty = "Test difficulty",
+        testName = "Test instance",
+        tooltipInstanceTime = "Time in instance:",
+        chatInstanceTime = "Time spent in %s was |cffffd100%s|r",
+        profileExport = "Export the active profile (CTRL + A, CTRL + C)",
+        profileImport = "Import a profile (paste the text and click Accept)",
+        profileImported = "Imported profile: %s",
+        profileImportError = "Invalid profile text",
+        profileLibError = "Export and import libraries are not available",
+        profileDesc = "Entry limit counter is shared by all profiles - The indicator position set with /moveui follows your ElvUI profile",
+        profileCurrent = "Active profile",
+        profileNew = "New profile",
+        profileCopy = "Copy settings",
+        profileCopyConfirm = "Overwrite the active profile with the selected one?",
+        profileDelete = "Delete profile",
+        profileDeleteConfirm = "Delete the selected profile?",
+        reloadRequired = "Type /reload to restore the default Blizzard difficulty indicator",
     },
     pl = {
         addonName = "Add Little More",
@@ -134,7 +152,25 @@ local LOCALES = {
         deleteTooltipTitle = "Szybkie potwierdzenie usunięcia",
         deleteTooltipDesc = "Kliknij, aby wpisać %s i odblokować przycisk potwierdzenia",
         resetDone = "Przywrócono ustawienia domyślne.",
-        reloadRequired = "Wpisz /reload, aby przywrócić domyślny wskaźnik trudności Blizzarda.",
+        tabProfiles = "Profile",
+        testButton = "Testuj",
+        testDifficulty = "Testowany poziom trudności",
+        testName = "Testowa instancja",
+        tooltipInstanceTime = "Czas w instancji:",
+        chatInstanceTime = "Czas spędzony w %s wyniósł |cffffd100%s|r",
+        profileExport = "Eksport aktywnego profilu (CTRL + A, CTRL + C)",
+        profileImport = "Import profilu (wklej tekst i kliknij Akceptuj)",
+        profileImported = "Zaimportowano profil: %s",
+        profileImportError = "Nieprawidłowy tekst profilu",
+        profileLibError = "Biblioteki eksportu i importu są niedostępne",
+        profileDesc = "Licznik limitu wejść do instancji jest wspólny dla wszystkich profili - Pozycja wskaźnika instancji ustawiona przez /moveui zależy od profilu ElvUI",
+        profileCurrent = "Aktywny profil",
+        profileNew = "Nowy profil",
+        profileCopy = "Kopiuj ustawienia z",
+        profileCopyConfirm = "Nadpisać aktywny profil wybranym?",
+        profileDelete = "Usuń profil",
+        profileDeleteConfirm = "Usunąć wybrany profil?",
+        reloadRequired = "Wpisz /reload, aby przywrócić domyślny wskaźnik trudności Blizzarda",
     },
 }
 
@@ -205,6 +241,75 @@ local DEFAULTS = {
 
 ELVUI_ALM = type(ELVUI_ALM) == "table" and ELVUI_ALM or {}
 
+local Profiles = { defaultName = "Default" }
+
+function Profiles.CopyValue(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k, v in pairs(value) do
+        copy[k] = Profiles.CopyValue(v)
+    end
+    return copy
+end
+
+function Profiles.Keys()
+    local keys = { "skinRareScannerButton" }
+    for key in pairs(DEFAULTS) do
+        if key ~= "instanceEntries" then
+            keys[#keys + 1] = key
+        end
+    end
+    return keys
+end
+
+function Profiles.CharacterKey()
+    return (UnitName("player") or "?") .. " - " .. (GetRealmName() or "?")
+end
+
+function Profiles.Snapshot()
+    local data = {}
+    for _, key in ipairs(Profiles.Keys()) do
+        data[key] = Profiles.CopyValue(ELVUI_ALM[key])
+    end
+    return data
+end
+
+function Profiles.Store()
+    ELVUI_ALM.profiles[ELVUI_ALM.activeProfile] = Profiles.Snapshot()
+end
+
+function Profiles.Load(name)
+    local data = ELVUI_ALM.profiles[name]
+    for _, key in ipairs(Profiles.Keys()) do
+        local value = data[key]
+        if value == nil then
+            value = DEFAULTS[key]
+        end
+        if value ~= nil then
+            ELVUI_ALM[key] = Profiles.CopyValue(value)
+        end
+    end
+    ELVUI_ALM.activeProfile = name
+    ELVUI_ALM.profileKeys[Profiles.CharacterKey()] = name
+end
+
+function Profiles.Init()
+    if type(ELVUI_ALM.profiles) ~= "table" then ELVUI_ALM.profiles = {} end
+    if type(ELVUI_ALM.profileKeys) ~= "table" then ELVUI_ALM.profileKeys = {} end
+    if type(ELVUI_ALM.activeProfile) ~= "string" then
+        ELVUI_ALM.activeProfile = Profiles.defaultName
+    end
+    Profiles.Store()
+    if type(ELVUI_ALM.profiles[Profiles.defaultName]) ~= "table" then
+        ELVUI_ALM.profiles[Profiles.defaultName] = Profiles.Snapshot()
+    end
+    local name = ELVUI_ALM.profileKeys[Profiles.CharacterKey()]
+    if type(ELVUI_ALM.profiles[name]) ~= "table" then
+        name = Profiles.defaultName
+    end
+    Profiles.Load(name)
+end
+
 local activeLocale = LOCALES.en
 
 local function SyncActiveLocale()
@@ -260,6 +365,8 @@ local function EnsureDB()
         end
         ELVUI_ALM.skinRareScannerButton = hasRS or (_G.RARESCANNER_BUTTON ~= nil)
     end
+    Profiles.Init()
+    SyncActiveLocale()
     dbChecked = true
 end
 
@@ -667,6 +774,8 @@ local lastInfo = {}
 
 local layoutApplied = false
 
+local testState = { active = false, diff = 1 }
+
 local function UpdateTag(forceLayout)
     if forceLayout or not layoutApplied then
         SuppressDefaultDifficulty()
@@ -674,6 +783,15 @@ local function UpdateTag(forceLayout)
         layoutApplied = true
     end
     local formattedTag, instName, diffName, diffColor, groupSize = GetCurrentDifficultyInfo()
+    if testState.active and IsInInstance() then
+        testState.active = false
+    end
+    if testState.active then
+        local cfg = GetDiffConfig(testState.diff)
+        local level = testState.diff == 8 and "10" or ""
+        formattedTag = ("|cff%s%s%s|r"):format(cfg.color, cfg.tag, level)
+        instName, diffName, diffColor, groupSize = L("testName"), cfg.label, cfg.color, 1
+    end
     lastInfo.instName = instName
     lastInfo.diffName = diffName
     lastInfo.diffColor = diffColor
@@ -1739,6 +1857,85 @@ local function FormatGroupSizeText(groupSize)
     return tostring(groupSize)
 end
 
+local InstanceTimer = { resumeWindow = 600, types = { party = true, raid = true, scenario = true, pvp = true, arena = true } }
+
+function InstanceTimer.Get()
+    EnsureDB()
+    if type(ELVUI_ALM.instanceTimers) ~= "table" then ELVUI_ALM.instanceTimers = {} end
+    return ELVUI_ALM.instanceTimers[Profiles.CharacterKey()]
+end
+
+function InstanceTimer.Format(seconds)
+    seconds = math.max(0, seconds)
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor(seconds / 60) % 60
+    if hours > 0 then
+        return string.format("%d:%02d:%02d", hours, minutes, seconds % 60)
+    end
+    return string.format("%d:%02d", minutes, seconds % 60)
+end
+
+function InstanceTimer.Report(timer)
+    local ended = timer.leftAt or GetInstanceEntryTimestamp()
+    Profiles.Print(L("chatInstanceTime"):format(("|cff%s%s|r"):format(timer.color or "ffd100", timer.name or "?"), InstanceTimer.Format(ended - timer.startedAt)))
+end
+
+function InstanceTimer.Color()
+    local _, _, _, color = GetCurrentDifficultyInfo()
+    return color
+end
+
+function InstanceTimer.Update()
+    local timer = InstanceTimer.Get()
+    local now = GetInstanceEntryTimestamp()
+    local inInstance, instanceType = IsInInstance()
+    local name, _, _, _, _, _, _, instanceID = GetInstanceInfo()
+    local garrison = type(name) == "string" and name:lower():find("garrison", 1, true)
+
+    if not inInstance or not InstanceTimer.types[instanceType] or garrison then
+        if timer then
+            InstanceTimer.Report(timer)
+            ELVUI_ALM.instanceTimers[Profiles.CharacterKey()] = nil
+        end
+        return
+    end
+
+    local id = tostring(instanceID)
+    if timer and timer.id == id and (not timer.leftAt or now - timer.leftAt <= InstanceTimer.resumeWindow) then
+        timer.leftAt = nil
+        timer.color = InstanceTimer.Color() or timer.color
+        return
+    end
+    if timer then InstanceTimer.Report(timer) end
+    ELVUI_ALM.instanceTimers[Profiles.CharacterKey()] = { id = id, name = name, color = InstanceTimer.Color(), startedAt = now }
+end
+
+function InstanceTimer.Text()
+    if testState.active then return "12:34" end
+    local timer = InstanceTimer.Get()
+    if not timer or timer.leftAt or not IsInInstance() then return nil end
+    return InstanceTimer.Format(GetInstanceEntryTimestamp() - timer.startedAt)
+end
+
+InstanceTimer.frame = CreateFrame("Frame")
+InstanceTimer.frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+InstanceTimer.frame:RegisterEvent("PLAYER_LOGOUT")
+InstanceTimer.frame:RegisterEvent("PLAYER_DIFFICULTY_CHANGED")
+InstanceTimer.frame:RegisterEvent("CHALLENGE_MODE_START")
+InstanceTimer.frame:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_LOGOUT" then
+        local timer = InstanceTimer.Get()
+        if timer and not timer.leftAt then timer.leftAt = GetInstanceEntryTimestamp() end
+        return
+    end
+    if event ~= "PLAYER_ENTERING_WORLD" then
+        local timer = InstanceTimer.Get()
+        if timer and IsInInstance() then timer.color = InstanceTimer.Color() or timer.color end
+        return
+    end
+    InstanceTimer.Update()
+end)
+
 badge:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
     SkinTooltipElvUI(GameTooltip)
@@ -1750,6 +1947,10 @@ badge:SetScript("OnEnter", function(self)
         GameTooltip:AddDoubleLine(L("tooltipDifficulty"), ("|cff%s%s|r"):format(hex, lastInfo.diffName), 0.8, 0.8, 0.8, 1, 1, 1)
     end
     GameTooltip:AddDoubleLine(L("tooltipGroupSize"), FormatGroupSizeText(lastInfo.groupSize), 0.8, 0.8, 0.8, 1, 1, 1)
+    local timeText = InstanceTimer.Text()
+    if timeText then
+        GameTooltip:AddDoubleLine(L("tooltipInstanceTime"), timeText, 0.8, 0.8, 0.8, 1, 1, 1)
+    end
     if ELVUI_ALM.trackInstanceEntries ~= false then
         local instanceCount, nextUnlock = GetInstanceEntryInfo()
         GameTooltip:AddLine(" ")
@@ -2178,6 +2379,66 @@ local function PositionDeleteLayout(popup, btn, editBox)
 end
 
 local ALM_DELETE_POPUP_WIDTH = 390
+local ALM_STANDARD_POPUP_WIDTH = 320
+
+local function GetPopupParts(popup)
+    local name = popup.GetName and popup:GetName()
+    return popup.button1 or (name and _G[name .. "Button1"]),
+        popup.button2 or (name and _G[name .. "Button2"]),
+        popup.text or (name and _G[name .. "Text"]),
+        popup.editBox or (name and _G[name .. "EditBox"])
+end
+
+local function SavePoints(region)
+    local points = {}
+    if region and region.GetNumPoints then
+        for i = 1, region:GetNumPoints() do
+            points[i] = { region:GetPoint(i) }
+        end
+    end
+    return points
+end
+
+local function RestorePoints(region, points)
+    if not region or not points or #points == 0 then return end
+    region:ClearAllPoints()
+    for _, point in ipairs(points) do
+        region:SetPoint(unpack(point, 1, 5))
+    end
+end
+
+local function RememberDeleteLayout(popup)
+    if popup._almLayout then return end
+    local button1, button2, text, editBox = GetPopupParts(popup)
+    popup._almLayout = {
+        button1 = SavePoints(button1),
+        button2 = SavePoints(button2),
+        text = SavePoints(text),
+        editShown = editBox and editBox:IsShown(),
+    }
+end
+
+local function RestoreDeletePopup(popup)
+    if popup._almDeleteBtn then
+        popup._almDeleteBtn:Hide()
+    end
+    local layout = popup._almLayout
+    if not layout then return end
+    popup._almLayout = nil
+
+    local button1, button2, text, editBox = GetPopupParts(popup)
+    RestorePoints(button1, layout.button1)
+    RestorePoints(button2, layout.button2)
+    RestorePoints(text, layout.text)
+    if editBox and layout.editShown then
+        editBox:Show()
+    end
+    if layout.compacted then
+        if popup.maxWidthSoFar then popup.maxWidthSoFar = 0 end
+        if popup.maxHeightSoFar then popup.maxHeightSoFar = 0 end
+        popup:SetWidth(ALM_STANDARD_POPUP_WIDTH)
+    end
+end
 
 local function KeepDeletePopupCompact(popup)
     if not popup or not popup.GetWidth or not popup.SetWidth then return end
@@ -2185,6 +2446,9 @@ local function KeepDeletePopupCompact(popup)
     local currentWidth = popup:GetWidth()
     if type(currentWidth) ~= "number" or currentWidth <= ALM_DELETE_POPUP_WIDTH then
         return
+    end
+    if popup._almLayout then
+        popup._almLayout.compacted = true
     end
     local previousMax = tonumber(popup.maxWidthSoFar) or 0
     popup.maxWidthSoFar = math.max(previousMax, currentWidth)
@@ -2211,9 +2475,7 @@ local function SetupQuickDelete(popup)
     local editBox = popup.editBox or (popup.GetName and _G[popup:GetName() .. "EditBox"])
 
     if not ELVUI_ALM.quickDelete or not PopupRequiresTypedWord(popup) then
-        if popup._almDeleteBtn then
-            popup._almDeleteBtn:Hide()
-        end
+        RestoreDeletePopup(popup)
         return
     end
 
@@ -2238,6 +2500,11 @@ local function SetupQuickDelete(popup)
             GameTooltip:Hide()
         end)
         popup._almDeleteBtn = btn
+        popup:HookScript("OnHide", function(self)
+            if not self:IsShown() then
+                RestoreDeletePopup(self)
+            end
+        end)
     end
 
     if popup._almDeleteBtn then
@@ -2247,6 +2514,7 @@ local function SetupQuickDelete(popup)
         local alreadyTyped = (strupper(currentTxt) == strupper(reqWord))
         SetDeleteButtonColor(popup._almDeleteBtn, alreadyTyped, popup)
         popup._almDeleteBtn:Show()
+        RememberDeleteLayout(popup)
         PositionDeleteLayout(popup, popup._almDeleteBtn, editBox)
         KeepDeletePopupCompact(popup)
     end
@@ -2508,6 +2776,39 @@ local function BuildOptionsTable()
                 UpdateTag()
             end,
         },
+        testSpacer = {
+            order = 5.05,
+            type = "description",
+            width = "full",
+            name = "\n",
+        },
+        testDifficulty = {
+            order = 5.1,
+            type = "select",
+            name = L("testDifficulty"),
+            values = function()
+                local values = {}
+                for _, diffID in ipairs(DIFF_ORDER) do
+                    values[diffID] = GetDiffLabel(diffID)
+                end
+                return values
+            end,
+            sorting = DIFF_ORDER,
+            get = function() return testState.diff end,
+            set = function(_, val)
+                testState.diff = val
+                UpdateTag()
+            end,
+        },
+        testButton = {
+            order = 5.2,
+            type = "execute",
+            name = L("testButton"),
+            func = function()
+                testState.active = not testState.active
+                UpdateTag(true)
+            end,
+        },
         tagsHeader = {
             order = 6,
             type = "header",
@@ -2750,6 +3051,70 @@ local function BuildOptionsTable()
                     },
                 },
             },
+            profiles = {
+                order = 6,
+                type = "group",
+                name = L("tabProfiles"),
+                args = {
+                    profileDesc = {
+                        order = 1,
+                        type = "description",
+                        width = "full",
+                        name = L("profileDesc") .. "\n\n",
+                    },
+                    profileCurrent = {
+                        order = 2,
+                        type = "select",
+                        name = L("profileCurrent"),
+                        values = function() return Profiles.List() end,
+                        get = function() EnsureDB(); return ELVUI_ALM.activeProfile end,
+                        set = function(_, val) Profiles.Switch(val) end,
+                    },
+                    profileNew = {
+                        order = 3,
+                        type = "input",
+                        name = L("profileNew"),
+                        get = function() return "" end,
+                        set = function(_, val) Profiles.Create(val) end,
+                    },
+                    profileCopy = {
+                        order = 4,
+                        type = "select",
+                        name = L("profileCopy"),
+                        values = function() return Profiles.List(ELVUI_ALM.activeProfile) end,
+                        get = function() return nil end,
+                        set = function(_, val) Profiles.CopyFrom(val) end,
+                        confirm = function() return L("profileCopyConfirm") end,
+                    },
+                    profileDelete = {
+                        order = 5,
+                        type = "select",
+                        name = L("profileDelete"),
+                        values = function() return Profiles.List(ELVUI_ALM.activeProfile, Profiles.defaultName) end,
+                        get = function() return nil end,
+                        set = function(_, val) Profiles.Delete(val) end,
+                        confirm = function() return L("profileDeleteConfirm") end,
+                    },
+                    profileExport = {
+                        order = 6,
+                        type = "input",
+                        multiline = 5,
+                        width = "full",
+                        name = L("profileExport"),
+                        get = function() return Profiles.Export() end,
+                        set = function() end,
+                    },
+                    profileImport = {
+                        order = 7,
+                        type = "input",
+                        multiline = 5,
+                        width = "full",
+                        name = L("profileImport"),
+                        get = function() return "" end,
+                        set = function(_, val) Profiles.Import(val) end,
+                    },
+                },
+            },
             language = {
                 order = 5,
                 type = "group",
@@ -2786,16 +3151,7 @@ local function BuildOptionsTable()
                             lastDisplayedString = ""
                             UpdateTag()
                             RefreshPinDistance()
-                            if _G.ElvUI then
-                                local E = unpack(_G.ElvUI)
-                                if E and E.Options and E.Options.args then
-                                    E.Options.args.AddLittleMoreElvUI = BuildOptionsTable()
-                                    local AceConfigRegistry = _G.LibStub and _G.LibStub("AceConfigRegistry-3.0", true)
-                                    if AceConfigRegistry then
-                                        AceConfigRegistry:NotifyChange("ElvUI")
-                                    end
-                                end
-                            end
+                            Profiles.RebuildOptions()
                         end,
                     },
                     spacerAfterLanguage = {
@@ -2841,6 +3197,210 @@ local function BuildOptionsTable()
             },
         },
     }
+end
+
+function Profiles.RebuildOptions()
+    if not _G.ElvUI then return end
+    local E = unpack(_G.ElvUI)
+    if E and E.Options and E.Options.args then
+        E.Options.args.AddLittleMoreElvUI = BuildOptionsTable()
+        local registry = _G.LibStub and _G.LibStub("AceConfigRegistry-3.0", true)
+        if registry then
+            registry:NotifyChange("ElvUI")
+        end
+    end
+end
+
+function Profiles.List(...)
+    EnsureDB()
+    local values = {}
+    for name in pairs(ELVUI_ALM.profiles) do
+        values[name] = name
+    end
+    for i = 1, select("#", ...) do
+        local excluded = select(i, ...)
+        if excluded then values[excluded] = nil end
+    end
+    return values
+end
+
+function Profiles.Apply(previous)
+    SyncActiveLocale()
+    RefreshRareScannerTitleCache()
+    lastDisplayedString = ""
+    UpdateTag(true)
+    RefreshPinDistance()
+    RefreshAllPopups()
+    Profiles.RebuildOptions()
+
+    if previous.hideBlizzardDiff and not ELVUI_ALM.hideBlizzardDiff then
+        print("|cff00b3ff[Add Little More]|r " .. L("reloadRequired"))
+    end
+    for _, key in ipairs({ "skinVehicleExitButton", "skinRareScannerButton", "skinAllTheThings" }) do
+        if previous[key] ~= ELVUI_ALM[key] then
+            PromptReloadForSkins()
+            break
+        end
+    end
+end
+
+function Profiles.Switch(name)
+    EnsureDB()
+    if name == ELVUI_ALM.activeProfile or not ELVUI_ALM.profiles[name] then return end
+    local previous = Profiles.Snapshot()
+    Profiles.Store()
+    Profiles.Load(name)
+    Profiles.Apply(previous)
+end
+
+function Profiles.Create(name)
+    EnsureDB()
+    name = strtrim(name or "")
+    if name == "" then return end
+    if not ELVUI_ALM.profiles[name] then
+        ELVUI_ALM.profiles[name] = Profiles.Snapshot()
+    end
+    Profiles.Switch(name)
+end
+
+function Profiles.CopyFrom(name)
+    EnsureDB()
+    if name == ELVUI_ALM.activeProfile or not ELVUI_ALM.profiles[name] then return end
+    local previous = Profiles.Snapshot()
+    local active = ELVUI_ALM.activeProfile
+    ELVUI_ALM.profiles[active] = Profiles.CopyValue(ELVUI_ALM.profiles[name])
+    Profiles.Load(active)
+    Profiles.Apply(previous)
+end
+
+function Profiles.Delete(name)
+    EnsureDB()
+    if name == ELVUI_ALM.activeProfile or name == Profiles.defaultName then return end
+    ELVUI_ALM.profiles[name] = nil
+    for character, profile in pairs(ELVUI_ALM.profileKeys) do
+        if profile == name then
+            ELVUI_ALM.profileKeys[character] = Profiles.defaultName
+        end
+    end
+    Profiles.RebuildOptions()
+end
+
+Profiles.prefix = "!ALM1!"
+
+Profiles.anchors = {
+    TOPLEFT = true, TOP = true, TOPRIGHT = true,
+    LEFT = true, CENTER = true, RIGHT = true,
+    BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true,
+}
+
+Profiles.outlines = { NONE = true, OUTLINE = true, THICKOUTLINE = true, MONOCHROMEOUTLINE = true }
+
+function Profiles.Libs()
+    if not _G.LibStub then return nil end
+    local serializer = _G.LibStub("AceSerializer-3.0", true)
+    local deflate = _G.LibStub("LibDeflate", true)
+    if not serializer or not deflate then return nil end
+    return serializer, deflate
+end
+
+function Profiles.Print(message)
+    print("|cff00b3ff[Add Little More]|r " .. message)
+end
+
+function Profiles.Export()
+    EnsureDB()
+    local serializer, deflate = Profiles.Libs()
+    if not serializer then return L("profileLibError") end
+    local serialized = serializer:Serialize({
+        name = ELVUI_ALM.activeProfile,
+        settings = Profiles.Snapshot(),
+    })
+    return Profiles.prefix .. deflate:EncodeForPrint(deflate:CompressDeflate(serialized))
+end
+
+function Profiles.Decode(text)
+    local serializer, deflate = Profiles.Libs()
+    if not serializer then return nil, "profileLibError" end
+    text = (text or ""):gsub("%s+", "")
+    if text:sub(1, #Profiles.prefix) ~= Profiles.prefix then
+        return nil, "profileImportError"
+    end
+    local decoded = deflate:DecodeForPrint(text:sub(#Profiles.prefix + 1))
+    local serialized = decoded and deflate:DecompressDeflate(decoded)
+    if not serialized then return nil, "profileImportError" end
+    local ok, data = serializer:Deserialize(serialized)
+    if not ok or type(data) ~= "table" or type(data.settings) ~= "table" then
+        return nil, "profileImportError"
+    end
+    return data
+end
+
+function Profiles.IsHex(value)
+    return type(value) == "string" and value:match("^%x%x%x%x%x%x$") ~= nil
+end
+
+function Profiles.CleanDiffs(diffs)
+    local clean = {}
+    for id, custom in pairs(diffs) do
+        if DEFAULT_DIFFS[id] and type(custom) == "table" then
+            local entry = {}
+            if type(custom.tag) == "string" then entry.tag = custom.tag end
+            if Profiles.IsHex(custom.color) then entry.color = custom.color end
+            clean[id] = entry
+        end
+    end
+    return clean
+end
+
+function Profiles.Clean(settings)
+    local clean = {}
+    for _, key in ipairs(Profiles.Keys()) do
+        local value = settings[key]
+        local expected = key == "skinRareScannerButton" and "boolean" or type(DEFAULTS[key])
+        if type(value) == expected then
+            clean[key] = value
+        end
+    end
+    for _, key in ipairs({ "point", "relPoint" }) do
+        if not Profiles.anchors[clean[key] or ""] then clean[key] = nil end
+    end
+    for _, key in ipairs({ "fontSize", "pinFontSize" }) do
+        if clean[key] and not (clean[key] >= 8 and clean[key] <= 28) then clean[key] = nil end
+    end
+    for _, key in ipairs({ "x", "y", "pinOffsetY" }) do
+        if clean[key] and not (math.abs(clean[key]) <= 10000) then clean[key] = nil end
+    end
+    if clean.language ~= "en" and clean.language ~= "pl" then clean.language = nil end
+    if clean.pinUnit ~= "meters" and clean.pinUnit ~= "inches" then clean.pinUnit = nil end
+    if not Profiles.outlines[clean.outline or ""] then clean.outline = nil end
+    if not Profiles.IsHex(clean.pinColor) then clean.pinColor = nil end
+    if clean.customDiffs then clean.customDiffs = Profiles.CleanDiffs(clean.customDiffs) end
+    return clean
+end
+
+function Profiles.FreeName(name)
+    name = type(name) == "string" and strtrim((name:gsub("|", ""))) or ""
+    if name == "" then name = "Import" end
+    local candidate, index = name, 1
+    while ELVUI_ALM.profiles[candidate] do
+        index = index + 1
+        candidate = name .. " (" .. index .. ")"
+    end
+    return candidate
+end
+
+function Profiles.Import(text)
+    EnsureDB()
+    if strtrim(text or "") == "" then return end
+    local data, errorKey = Profiles.Decode(text)
+    if not data then
+        Profiles.Print(L(errorKey))
+        return
+    end
+    local name = Profiles.FreeName(data.name)
+    ELVUI_ALM.profiles[name] = Profiles.Clean(data.settings)
+    Profiles.Switch(name)
+    Profiles.Print(L("profileImported"):format(name))
 end
 
 local function RegisterElvUIOptions()
